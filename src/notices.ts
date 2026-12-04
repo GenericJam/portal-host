@@ -90,7 +90,10 @@ function takeFile(path: string): Spooled[] {
 			}
 		}
 	} catch {}
-	rmSync(path, { force: true });
+	// What can't be removed (a directory named *.json) is left; it is read again next time, harmlessly.
+	try {
+		rmSync(path, { force: true });
+	} catch {}
 	return note;
 }
 

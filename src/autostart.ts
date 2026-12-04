@@ -70,10 +70,10 @@ export async function ensureAutoStart(store: AutoStartStore, setup: boolean, pat
 		if (memory.optOut) writeMemory(path, { ...memory, optOut: false });
 		return { changed: false, effective: before, optedOut: false };
 	}
-	if (!memory.previous) {
-		const value = await store.globalValue();
-		memory.previous = { set: value !== undefined, value: value ?? null };
-	}
+	const global = await store.globalValue();
+	// The user's config already says control, and a project config or the environment overrides it: nothing to change.
+	if (global === WANTED) return { changed: false, effective: before, optedOut: false };
+	memory.previous ??= { set: global !== undefined, value: global ?? null };
 	await store.set(WANTED);
 	writeMemory(path, { ...memory, optOut: false });
 	return { changed: true, effective: await store.get(), optedOut: false };

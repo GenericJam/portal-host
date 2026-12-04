@@ -32,17 +32,22 @@ afterAll(() => {
 });
 
 function runner() {
-	const spawned: Array<{ argv: string[]; cwd: string }> = [];
+	const spawned: Array<{ argv: string[]; cwd: string; env: Record<string, string> }> = [];
+	const exits: Array<[string, number]> = [];
+	const ended = Promise.withResolvers<number>();
 	const r = createRunner({
 		overlay,
 		log() {},
 		rexCommand: () => rex,
-		spawnHeadless(argv, cwd) {
-			spawned.push({ argv, cwd });
-			return { exited: new Promise<number>(() => {}), kill() {} } as unknown as Subprocess;
+		loginEnv: async () => ({ PATH: "/login/bin", API_KEY: "from-zshrc", BUN_BE_BUN: "1" }),
+		onExit: (sid, code) => exits.push([sid, code]),
+		spawnHeadless(argv, cwd, env) {
+			spawned.push({ argv, cwd, env });
+			// A stand-in process: it "exits" when the test resolves `ended`.
+			return { exited: ended.promise, kill() {} } as unknown as Subprocess;
 		},
 	});
-	return { r, spawned };
+	return { r, spawned, exits, ended };
 }
 
 describe("runner", () => {
@@ -59,9 +64,9 @@ describe("runner", () => {
 		expect(readFileSync(overlay, "utf8")).toBe(OVERLAY);
 	});
 
-	test("no Rex server: headless omp in the folder, through the login shell", async () => {
+	test("no Rex server: headless omp in the folder, with the login shell's environment; its exit is reported", async () => {
 		delete process.env.REX_UP;
-		const { r, spawned } = runner();
+		const { r, spawned, exits, ended } = runner();
 		process.env.PORTAL_OMP = process.execPath;
 		try {
 			expect(await r.start({ ...req, text: "Fix -it" })).toEqual({ ok: true, value: "headless" });
@@ -70,8 +75,12 @@ describe("runner", () => {
 		}
 		expect(spawned).toHaveLength(1);
 		expect(spawned[0].cwd).toBe(dir);
-		expect(spawned[0].argv.slice(1, 6)).toEqual(["-l", "-i", "-c", 'exec "$@"', "omp-portal"]);
-		expect(spawned[0].argv.slice(6)).toEqual([process.execPath, "--session-id", req.sid, "--config", overlay, "--", "Fix -it"]);
+		expect(spawned[0].argv).toEqual([process.execPath, "--session-id", req.sid, "--config", overlay, "--", "Fix -it"]);
+		expect(spawned[0].env).toEqual({ PATH: "/login/bin", API_KEY: "from-zshrc", TERM: "xterm-256color" });
+		ended.resolve(1);
+		await ended.promise;
+		await Promise.resolve();
+		expect(exits).toEqual([[req.sid, 1]]);
 	});
 
 	test("no Rex and no omp: an error the phone shows", async () => {

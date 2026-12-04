@@ -35,8 +35,8 @@ if (running) {
 	process.exit(1);
 }
 
-const runner = createRunner({ overlay: besideConfig(OVERLAY_FILE), log });
-const host = new Host(
+const runner = createRunner({ overlay: besideConfig(OVERLAY_FILE), log, onExit: (sid, code) => host.exited(sid, code) });
+const host: Host = new Host(
 	{ omp: cliOmp, runner, openSocket: openHostSocket, log },
 	{ configPath: configPath(), tokensPath: tokensPath(configPath()), spool: spoolDir() },
 );

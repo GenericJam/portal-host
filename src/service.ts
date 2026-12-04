@@ -5,17 +5,16 @@
  * leave one that stopped on purpose.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, openSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { configPath } from "./config.ts";
-import { runningHost } from "./instance.ts";
+import { DAEMON, runningHost } from "./instance.ts";
 import { ompExecutable } from "./proc.ts";
 
 export const LABEL = "com.genericjam.omp-portal";
 export const UNIT = "omp-portal-host.service";
 export const ELIXIR_PLIST = join(homedir(), "Library", "LaunchAgents", "com.genericjam.portal.host.plist");
-export const DAEMON = join(import.meta.dir, "daemon.ts");
 
 const PASSED = [
 	"PORTAL_REX",
@@ -48,8 +47,16 @@ export function logPath(): string {
 	return join(process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "omp-portal", "host.log");
 }
 
-/** The program that runs `daemon.ts`: this omp (or the Bun running it). */
+/**
+ * The program that runs `daemon.ts`: this omp (or the Bun running it), by the
+ * `omp` on the PATH when that is the same binary, so an upgrade that moves
+ * the binary (a Homebrew Cellar path) doesn't break the service.
+ */
 export function launcher(): string[] {
+	const omp = Bun.which("omp");
+	try {
+		if (omp && realpathSync(omp) === realpathSync(process.execPath)) return [omp, DAEMON];
+	} catch {}
 	return [process.execPath, DAEMON];
 }
 
@@ -124,7 +131,6 @@ export function unit(argv: string[], env: Record<string, string>, log: string): 
 		.join("\n");
 	return `[Unit]
 Description=Portal host for omp (serves this computer's omp sessions to the paired phones)
-After=network-online.target
 
 [Service]
 ExecStart=${argv.map(quoted).join(" ")}
@@ -212,6 +218,7 @@ export function start(): string {
 	const [program, ...args] = launcher();
 	const child = spawn(program, args, { detached: true, stdio: ["ignore", fd, fd], env: { ...process.env, ...hostEnv() } });
 	child.unref();
+	closeSync(fd);
 	return `a background process (log: ${log})`;
 }
 

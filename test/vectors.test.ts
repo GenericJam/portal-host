@@ -266,8 +266,9 @@ describe("push", () => {
 	});
 
 	test.each(V.relay_requests.map((c, i) => [i, c] as const))("relay request %d", (_i, c) => {
-		const request = JSON.parse(relayRequest(c.token, c.platform, c.payload));
-		expect(request).toEqual(c.request);
+		const text = relayRequest(c.token, c.platform, c.payload);
+		expect(Buffer.byteLength(text)).toBeLessThanOrEqual(8192);
+		expect(JSON.parse(text)).toEqual(c.request);
 	});
 });
 

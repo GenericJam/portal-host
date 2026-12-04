@@ -243,6 +243,15 @@ describe("the listing", () => {
 		expect(second.at as number).toBeGreaterThan(first.at as number);
 	});
 
+	test("a spool entry that can't be removed doesn't stop the host answering or polling", async () => {
+		mkdirSync(join(w.dir, "notify", "stuck.json"), { recursive: true });
+		const p = await phone();
+		p.send(listFrame());
+		await p.until(() => true);
+		w.hosts = [{ ...w.hosts[0], sessionName: "Still polled" }];
+		await p.until(l => sessions(l)[0]?.title === "Still polled");
+	});
+
 	test("omp failing empties the list and says why", async () => {
 		const p = await phone();
 		w.ompError = "omp isn't on the PATH (or set $PORTAL_OMP to it).";

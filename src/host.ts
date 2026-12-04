@@ -178,10 +178,13 @@ export class Host {
 		this.#done = { promise, resolve };
 	}
 
-	/** Connects; resolves with why it stopped for good (every relay refused, the pairing removed). */
+	/**
+	 * Connects; resolves with why it stopped for good (every relay refused, the
+	 * pairing removed). Throws when there is no usable pairing.
+	 */
 	start(): Promise<Stop> {
 		const config = this.#opts.config ?? this.#load();
-		if (typeof config === "string") return Promise.reject(new Error(config));
+		if (typeof config === "string") throw new Error(config);
 		this.config = { ...config, fallbacks: config.fallbacks ?? [] };
 		this.#connect();
 		if (!this.#opts.config) this.#scheduleWatch();
@@ -246,9 +249,10 @@ export class Host {
 
 	#open(i: number) {
 		const relay = this.relays.get(i)!;
+		// Checked again when the step runs: a room move queued before it may have replaced the relays.
+		const current = () => this.relays.get(i) === relay && relay.socket === socket;
 		const socket = this.#deps.openSocket(relay.url, this.config.link.key, event => {
-			if (this.relays.get(i)?.socket !== socket) return;
-			void this.#serial(() => this.#onSocket(i, event));
+			if (current()) void this.#serial(() => (current() ? this.#onSocket(i, event) : undefined));
 		});
 		relay.socket = socket;
 	}
@@ -301,33 +305,19 @@ export class Host {
 	}
 
 	async #onFrame(i: number, frame: Record<string, unknown>, peer: number) {
-		const guest = `${i}:${peer}`;
-		if (isList(frame)) {
-			this.#guest(guest);
-			await this.#asked(i);
-			this.#schedule();
-			return;
-		}
 		const sid = resumeSid(frame);
-		if (sid) {
-			this.#guest(guest);
-			await this.#resume(sid);
-			await this.#refresh(i);
-			this.#schedule();
-			return;
-		}
 		const request = newRequest(frame);
-		if (request) {
-			this.#guest(guest);
-			await this.#newSession(request);
-			await this.#refresh(i);
-			this.#schedule();
-			return;
-		}
 		const push = pushRequest(frame);
-		if (push) {
-			this.#guest(guest);
-			this.#putToken(push.platform, push.token);
+		if (!isList(frame) && !sid && !request && !push) return;
+		this.#guest(`${i}:${peer}`);
+		// Whatever a step throws, polling goes on.
+		try {
+			if (sid) await this.#resume(sid);
+			if (request) await this.#newSession(request);
+			if (push) this.#putToken(push.platform, push.token);
+			else if (sid || request) await this.#refresh(i);
+			else await this.#asked(i);
+		} finally {
 			this.#schedule();
 		}
 	}
@@ -408,12 +398,16 @@ export class Host {
 	}
 
 	async #poll() {
-		if (this.guests.size > 0) {
-			await this.#refresh(undefined);
-			this.#schedule();
-		} else if (this.#pushing()) {
-			const listed = await this.#deps.omp.list();
-			this.#observe(listed.ok ? listed.value : undefined);
+		if (this.guests.size === 0 && !this.#pushing()) return;
+		// Whatever a look throws, the next one comes.
+		try {
+			if (this.guests.size > 0) {
+				await this.#refresh(undefined);
+			} else {
+				const listed = await this.#deps.omp.list();
+				this.#observe(listed.ok ? listed.value : undefined);
+			}
+		} finally {
 			this.#schedule();
 		}
 	}
@@ -613,6 +607,16 @@ export class Host {
 	}
 
 	// ── starting sessions ──
+
+	/** A headless omp the runner started exited: a start it hadn't finished failed. */
+	exited(sid: string, code: number): void {
+		void this.#serial(() => {
+			const sentence = `omp stopped (exit ${code}) before it shared the session: look at it on the computer.`;
+			if (this.starting.delete(sid)) this.failed.set(sid, sentence);
+			const e = this.news.get(sid);
+			if (e && e.deadline !== null) this.news.set(sid, { ...e, deadline: null, error: sentence });
+		});
+	}
 
 	// Starts a session the last list offered, and not open or starting now.
 	async #resume(sid: string) {

@@ -128,7 +128,9 @@ export async function send(token: string, platform: Platform, payload: Payload):
 			signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
 		});
 	} catch (e) {
-		return { ok: false, error: { relay: "unreachable", why: (e as Error).message ?? String(e) } };
+		// A fetch error may quote the URL: without the user and password it may carry.
+		const why = ((e as Error).message ?? String(e)).replaceAll(url, shownRelay(url));
+		return { ok: false, error: { relay: "unreachable", why } };
 	}
 	const text = await response.text().catch(() => "");
 	let reason: unknown;

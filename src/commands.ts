@@ -158,7 +158,11 @@ export async function pair(opts: PairArgs, store: AutoStartStore): Promise<Outpu
 			? "The host is running: it moves to a changed pairing within seconds."
 			: "Next: /portal host install (runs the host now and at every login), or /portal host start.",
 	);
-	return { lines, secret: { qr: qrLines(code), code: opts.text ? code : undefined }, autoStartChanged: auto.changed };
+	return {
+		lines,
+		secret: { qr: qrLines(code), code: opts.text ? code : undefined },
+		autoStartChanged: auto.changed && auto.effective === WANTED,
+	};
 }
 
 async function rexRunning(): Promise<boolean> {
@@ -241,7 +245,7 @@ export async function hostCommand(
 			lines.push(`Installed: the host runs now and at every login. Its log: ${log}`);
 			const auto = await ensureAutoStart(store, true);
 			lines.push(...autoStartLines(auto));
-			return { lines, autoStartChanged: auto.changed };
+			return { lines, autoStartChanged: auto.changed && auto.effective === WANTED };
 		}
 		case "uninstall": {
 			const flag = rest[0];

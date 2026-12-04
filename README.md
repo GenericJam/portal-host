@@ -72,8 +72,9 @@ When you resume a saved session or start a new one from the phone, the host star
 
 - **in Rex**, when a Rex server is running: a new tab of the Rex session `portal`, in the background, like a tab you
   opened yourself;
-- otherwise **headless**: an interactive omp the host keeps running in the background (in your login shell's
-  environment, so it sees the same PATH and API keys). It lives as long as the host does.
+- otherwise **headless**: an interactive omp the host keeps running in the background, with your login shell's
+  environment (so it sees the same PATH and API keys). It lives as long as the host does: `/portal host stop`, a
+  reinstall or a logout ends it, and the session is then in the phone's list of saved sessions, ready to resume.
 
 Either way the session shares itself and the phone joins it.
 
@@ -137,6 +138,9 @@ you need their answer. One or two plain sentences.
 | `PORTAL_NOTIFY_DIR`       | `~/.config/portal/notify`                | Where `notify_phone` leaves notes for the host.            |
 | `PORTAL_OMP` / `PORTAL_REX` | `omp` / `rex` on the PATH              | The omp and rex the host runs.                             |
 | `PORTAL_OMP_SESSIONS`     | `~/.omp/agent/sessions`                  | Where omp saves sessions.                                  |
+| `PI_CODING_AGENT_DIR`     | `~/.omp/agent`                           | omp's agent directory (its `sessions/`), when you moved it. |
+| `SHELL`                   | your login shell                         | Whose environment headless sessions get.                   |
+| `PORTAL_PUSH_DIR`         | `~/.config/portal/push`                  | The Elixir host's FCM/APNs credentials; this host only notes they exist. |
 
 `/portal host install` records the ones that are set, with your PATH, in the login service. Install again after
 changing them.
@@ -148,7 +152,8 @@ inspection (Cloudflare WARP and the like).
 
 The plugin reads the same `~/.config/portal/mac_host.json`, `push_tokens.json` and `notify/` spool: phones paired with
 `mix portal.pair` keep working. Stop the Elixir host first (`mix portal.host --uninstall` if it runs at login): only
-one host may serve a pairing, and the plugin's host waits while an Elixir one runs.
+one host may serve a pairing. While an Elixir host serves it, the plugin's host refuses to start (it exits, logging
+why; the login service tries again every 30 s, so it takes over once the Elixir host stops).
 
 What only the Elixir host does: push with this computer's own FCM/APNs credentials (`~/.config/portal/push/`). The
 plugin always pushes through the push relay.

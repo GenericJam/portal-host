@@ -1,14 +1,16 @@
 /**
  * One host per user: the running host's pid is in `omp-portal-host.pid` next
- * to the config. A pid file whose process is gone, or isn't this host, is stale.
- * An Elixir `mix portal.host` serving the same pairing counts as running too.
+ * to the config, created exclusively. A pid file whose process is gone, or
+ * isn't this plugin's daemon, is stale. An Elixir `mix portal.host` serving the
+ * same pairing counts as running too.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import { besideConfig, configPath } from "./config.ts";
-import { join } from "node:path";
+import { closeSync, openSync, readFileSync, rmSync, writeSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { besideConfig, configPath, privateDir } from "./config.ts";
 
 export const PID_FILE = "omp-portal-host.pid";
+export const DAEMON = join(import.meta.dir, "daemon.ts");
 
 export type Running = { kind: "omp-portal" | "elixir"; pid: number } | undefined;
 
@@ -29,23 +31,27 @@ function ourHost(): Running {
 		return undefined;
 	}
 	if (!Number.isInteger(pid) || pid <= 0) return undefined;
-	const cmd = command(pid);
-	return cmd?.includes("daemon.ts") ? { kind: "omp-portal", pid } : undefined;
+	return command(pid)?.includes(DAEMON) ? { kind: "omp-portal", pid } : undefined;
 }
 
-/** A process's environment: `/proc/<pid>/environ` on Linux, `ps -E` on macOS (this user's processes only). */
+/**
+ * `HOME` and `PORTAL_HOST_CONFIG` of a process: from `/proc/<pid>/environ` on
+ * Linux, from `ps -E` (this user's processes) on macOS, whose values may hold
+ * spaces: each runs to the next ` NAME=`.
+ */
 function environment(pid: number): Map<string, string> {
 	const env = new Map<string, string>();
-	let entries: string[];
 	try {
-		entries = readFileSync(`/proc/${pid}/environ`, "utf8").split("\0");
-	} catch {
-		const out = spawnSync("ps", ["-wwE", "-o", "command=", "-p", String(pid)], { encoding: "utf8" });
-		entries = out.stdout?.split(" ") ?? [];
-	}
-	for (const entry of entries) {
-		const m = /^([A-Z_][A-Z0-9_]*)=(.*)$/s.exec(entry.trim());
-		if (m && !env.has(m[1])) env.set(m[1], m[2]);
+		for (const entry of readFileSync(`/proc/${pid}/environ`, "utf8").split("\0")) {
+			const eq = entry.indexOf("=");
+			if (eq > 0) env.set(entry.slice(0, eq), entry.slice(eq + 1));
+		}
+		return env;
+	} catch {}
+	const out = spawnSync("ps", ["-wwE", "-o", "command=", "-p", String(pid)], { encoding: "utf8" }).stdout ?? "";
+	for (const name of ["HOME", "PORTAL_HOST_CONFIG"]) {
+		const m = new RegExp(` ${name}=(.*?)(?= [A-Za-z_][A-Za-z0-9_]*=|\\n|$)`).exec(out);
+		if (m) env.set(name, m[1]);
 	}
 	return env;
 }
@@ -70,12 +76,27 @@ export function runningHost(): Running {
 	return ourHost() ?? elixirHost();
 }
 
-/** Takes the pid file for this process; the host already running when it can't. */
+/** Takes the pid file for this process (created exclusively); the host already running when it can't. */
 export function claim(): Running {
-	const running = runningHost();
-	if (running && running.pid !== process.pid) return running;
-	writeFileSync(pidFile(), `${process.pid}\n`, { mode: 0o600 });
-	return undefined;
+	const elixir = elixirHost();
+	if (elixir) return elixir;
+	const path = pidFile();
+	privateDir(dirname(path));
+	for (let attempt = 0; attempt < 2; attempt++) {
+		try {
+			const fd = openSync(path, "wx", 0o600);
+			writeSync(fd, `${process.pid}\n`);
+			closeSync(fd);
+			return undefined;
+		} catch (e) {
+			if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+			const running = ourHost();
+			if (running && running.pid !== process.pid) return running;
+			// Stale: its process is gone, or is something else now.
+			rmSync(path, { force: true });
+		}
+	}
+	throw new Error(`Can't take ${path}: another host keeps making it.`);
 }
 
 export function release(): void {

@@ -10,7 +10,7 @@ import { notifyBlocker, parsePairArgs, portal, splitArgs } from "../src/commands
 import { configPath, loadConfig } from "../src/config.ts";
 import { checkWords, readPairing } from "../src/directory.ts";
 import { createPortalExtension } from "../src/extension.ts";
-import { pidFile } from "../src/instance.ts";
+import { DAEMON, pidFile } from "../src/instance.ts";
 import { NOT_RUNNING, notifyPhone } from "../src/notify.ts";
 import type { Context, ExtensionAPI } from "../src/omp-api.ts";
 import { addToken, saveTokens, tokensPath } from "../src/push.ts";
@@ -65,9 +65,11 @@ describe("collab.autoStart", () => {
 		expect(state.sets).toEqual(["control", "(unset)"]);
 	});
 
-	test("a project config or the environment that overrides it is reported", async () => {
-		const { store } = memoryStore(undefined, "off");
+	test("a project config or the environment that overrides it is reported, and the user's config set only once", async () => {
+		const { store, state } = memoryStore(undefined, "off");
 		expect(await ensureAutoStart(store, true)).toEqual({ changed: true, effective: "off", optedOut: false });
+		expect(await ensureAutoStart(store, false)).toEqual({ changed: false, effective: "off", optedOut: false });
+		expect(state.sets).toEqual(["control"]);
 	});
 });
 
@@ -133,9 +135,9 @@ async function pairWithToken() {
 	saveTokens(tokensPath(configPath()), addToken(new Map(), config.value.link.roomId, "ios", "apns-1", 1));
 }
 
-/** A process whose command line names daemon.ts, as a running host's does. */
+/** A process whose command line names this plugin's daemon.ts, as a running host's does. */
 function fakeHost() {
-	const proc = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1000)", "daemon.ts"], {
+	const proc = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1000)", DAEMON], {
 		env: { ...process.env, BUN_BE_BUN: "1" },
 		stdout: "ignore",
 		stderr: "ignore",

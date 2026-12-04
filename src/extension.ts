@@ -3,7 +3,7 @@
  * `notify_phone` tool, and it keeps `collab.autoStart` on while this computer
  * is paired, so phones can open its sessions without `/collab`.
  */
-import { type AutoStartStore, KEY, cliStore, ensureAutoStart, registryStore } from "./autostart.ts";
+import { type AutoStartStore, KEY, WANTED, cliStore, ensureAutoStart, registryStore } from "./autostart.ts";
 import { autoStartLines, notifyBlocker, type Output, portal } from "./commands.ts";
 import { loadConfig } from "./config.ts";
 import { DESCRIPTION, notifyPhone } from "./notify.ts";
@@ -140,7 +140,7 @@ export function createPortalExtension(deps: ExtensionDeps = {}) {
 				ctx.ui.notify(`Portal: couldn't turn on collab.autoStart: ${(e as Error).message}`, "warning");
 				return;
 			}
-			if (!ensured.changed) return;
+			if (!ensured.changed || ensured.effective !== WANTED) return;
 			ctx.ui.notify(`Portal: ${autoStartLines(ensured).join(" ")}`, "info");
 			await offerShare(ctx, listHosts);
 		});
