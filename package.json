@@ -1,0 +1,27 @@
+{
+  "name": "omp-portal",
+  "version": "0.1.0",
+  "description": "Portal for omp: pair your phone with this computer and open its omp sessions from Portal",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GenericJam/omp-portal.git"
+  },
+  "omp": {
+    "extensions": ["./src/extension.ts"]
+  },
+  "files": ["src", "words", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "prettier": "3.10.2",
+    "typescript": "^5.9.0"
+  }
+}
