@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "omp-portal",
+      "name": "portal-host",
       "dependencies": {
         "qrcode-generator": "2.0.4",
       },
@@ -12,6 +12,12 @@
         "prettier": "3.10.2",
         "typescript": "^5.9.0",
       },
+      "peerDependencies": {
+        "typebox": "*",
+      },
+      "optionalPeers": [
+        "typebox",
+      ],
     },
   },
   "packages": {
