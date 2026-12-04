@@ -1,8 +1,9 @@
 /**
  * One host per user: the running host's pid is in `omp-portal-host.pid` next
  * to the config, created exclusively. A pid file whose process is gone, or
- * isn't this plugin's daemon, is stale. An Elixir `mix portal.host` serving the
- * same pairing counts as running too.
+ * isn't this package's daemon (any copy of it: omp and pi each install their
+ * own), is stale. An Elixir `mix portal.host` serving the same pairing counts
+ * as running too.
  */
 import { spawnSync } from "node:child_process";
 import { closeSync, openSync, readFileSync, rmSync, writeSync } from "node:fs";
@@ -10,7 +11,10 @@ import { dirname, join } from "node:path";
 import { besideConfig, configPath, privateDir } from "./config.ts";
 
 export const PID_FILE = "omp-portal-host.pid";
-export const DAEMON = join(import.meta.dir, "daemon.ts");
+export const DAEMON = join(import.meta.dirname, "daemon.ts");
+
+/** A command line running some copy of this package's daemon. */
+export const isDaemonCommand = (command: string) => /\/src\/daemon\.ts(\s|$)/.test(command);
 
 export type Running = { kind: "omp-portal" | "elixir"; pid: number } | undefined;
 
@@ -31,7 +35,8 @@ function ourHost(): Running {
 		return undefined;
 	}
 	if (!Number.isInteger(pid) || pid <= 0) return undefined;
-	return command(pid)?.includes(DAEMON) ? { kind: "omp-portal", pid } : undefined;
+	const running = command(pid);
+	return running !== undefined && isDaemonCommand(running) ? { kind: "omp-portal", pid } : undefined;
 }
 
 /**

@@ -1,27 +1,33 @@
 /**
  * The directory host (`Mix.Portal.Host`): hosts this computer's directory room
- * on its relay and every fallback relay, and publishes its omp sessions to the
- * paired phones.
+ * on its relay and every fallback relay, and publishes its omp and pi sessions
+ * to the paired phones.
  *
  * - A phone's `list` gets the signed list back; while a phone is in the room,
- *   omp is asked again every 3 s and a changed list goes to every relay with
- *   a phone. Asks within a second of the last look get the last list again.
- * - Each shared session comes with its control link (asked once per omp room
- *   generation). The 25 newest saved sessions that aren't shared are offered
- *   too (`open` when an omp holds one), and the folders of the newest ones.
- * - `resume` and `new` start a session in Rex when it runs, else headless
- *   (`runner.ts`); it is `starting` until omp shares it, or carries an `error`.
- * - Notices: `done`/`input` from omp's session states between looks, `agent`
+ *   the agents are asked again every 3 s and a changed list goes to every
+ *   relay with a phone. Asks within a second of the last look get the last
+ *   list again.
+ * - Each agent installed here (`agents.ts`) is asked for its shared sessions;
+ *   each comes with its control link (asked once per room generation) and its
+ *   `agent`. The 25 newest saved sessions of all agents that aren't shared are
+ *   offered too (`open` when an omp holds one), and the folders of the newest
+ *   ones; `agents` names the agents a phone may start.
+ * - `resume` and `new` start a session of its agent in Rex when it runs, else
+ *   headless (`runner.ts`); it is `starting` until the agent shares it, or
+ *   carries an `error`.
+ * - Notices: `done`/`input` from the sessions' states between looks, `agent`
  *   from the `notify_phone` spool. Each is pushed to the phones' tokens
- *   through the push relay; while a token can be pushed to, omp is asked every
- *   5 s even with no phone in the room.
+ *   through the push relay; while a token can be pushed to, the agents are
+ *   asked every 5 s even with no phone in the room.
  *
  * Everything runs in one queue, so the state changes one step at a time.
  */
 import { createHash } from "node:crypto";
 import { statSync } from "node:fs";
+import type { Agent } from "./agents.ts";
 import { type Config, loadConfig } from "./config.ts";
 import {
+	type AgentName,
 	type Folder,
 	type NewEntry,
 	type Notice,
@@ -40,7 +46,7 @@ import {
 } from "./directory.ts";
 import { type Link, formatLink, hostOf, onRelay } from "./link.ts";
 import * as Notices from "./notices.ts";
-import type { Omp, Result } from "./omp.ts";
+import type { Result } from "./omp.ts";
 import * as Push from "./push.ts";
 import type { Runner, StartRequest } from "./runner.ts";
 import * as Sessions from "./sessions.ts";
@@ -69,14 +75,15 @@ export interface Stop {
 export type Log = (level: Level, text: string) => void;
 
 export interface HostDeps {
-	omp: Omp;
+	/** The agents, omp first: each one installed is listed. */
+	agents: Agent[];
 	runner: Runner;
 	openSocket: SocketFactory;
 	log: Log;
 	push?: (token: string, platform: Platform, payload: Push.Payload) => Promise<Push.PushResult>;
 	sessions?: {
 		newest: typeof Sessions.newest;
-		known: (sid: string) => boolean;
+		known: (sid: string, root: string) => boolean;
 	};
 	isDir?: (path: string) => boolean;
 	now?: () => number;
@@ -106,10 +113,13 @@ interface Relay {
 
 interface NewState {
 	cwd: string;
+	agent: string;
 	at: number;
 	deadline: number | null;
 	error: string | null;
 }
+
+const NONE_INSTALLED = "Neither omp nor pi is on the computer's PATH (or set $PORTAL_OMP or $PORTAL_PI to it).";
 
 type LinkResult = Result<Link>;
 
@@ -146,9 +156,15 @@ export class Host {
 	#sent?: number;
 	#at = 0;
 	#links = new Map<string, LinkResult>();
-	ompError: string | null = null;
-	#catalog: Sessions.Catalog = new Map();
+	/** Why sessions are missing from the list: the agents that couldn't be asked. */
+	listError: string | null = null;
+	#errors = new Map<AgentName, string>();
+	#catalogs = new Map<AgentName, Sessions.Catalog>();
+	/** The agents installed at the last look. */
+	agents: AgentName[] = [];
 	stopped: Stopped[] = [];
+	/** Each offered saved session's agent and file. */
+	#saved = new Map<string, { agent: AgentName; path: string }>();
 	starting = new Map<string, number>();
 	failed = new Map<string, string>();
 	folders: Folder[] = [];
@@ -404,8 +420,7 @@ export class Host {
 			if (this.guests.size > 0) {
 				await this.#refresh(undefined);
 			} else {
-				const listed = await this.#deps.omp.list();
-				this.#observe(listed.ok ? listed.value : undefined);
+				this.#observe(await this.#listed());
 			}
 		} finally {
 			this.#schedule();
@@ -481,9 +496,10 @@ export class Host {
 			this.stopped,
 			this.folders,
 			news,
-			this.ompError,
+			this.listError,
 			this.platforms,
 			this.notices,
+			this.agents,
 		]);
 		const seen = createHash("sha256").update(content).digest("hex");
 		this.#refreshed = this.#deps.monotonic();
@@ -491,12 +507,13 @@ export class Host {
 		if (asker === undefined && !changed) return;
 		const at = Math.max(this.#deps.now(), this.#at + 1);
 		const mac = { name: this.config.name, room: this.config.link.roomId, seed: this.config.seed };
-		this.last = sessionsFrame(mac, pairs, this.ompError, at, {
+		this.last = sessionsFrame(mac, pairs, this.listError, at, {
 			stopped: this.stopped,
 			folders: this.folders,
 			new: news,
 			push: this.platforms,
 			notices: this.notices,
+			agents: this.agents,
 		});
 		this.#seen = seen;
 		this.#at = at;
@@ -506,43 +523,77 @@ export class Host {
 		this.#sendLast(to);
 	}
 
-	async #fetch(): Promise<Array<[OmpHost, Link]>> {
-		const listed = await this.#deps.omp.list();
-		if (!listed.ok) {
-			if (listed.error !== this.ompError) this.#log("warn", `Portal host: ${listed.error}`);
-			this.ompError = listed.error;
-			this.stopped = [];
-			this.folders = [];
-			this.#observe(undefined);
-			return [];
+	#installed(): Agent[] {
+		return this.#deps.agents.filter(a => a.installed());
+	}
+
+	// Every installed agent's shared sessions, each tagged with its agent; undefined when none could be asked.
+	async #listed(): Promise<OmpHost[] | undefined> {
+		let hosts: OmpHost[] | undefined;
+		for (const agent of this.#installed()) {
+			const listed = await agent.list();
+			if (listed.ok) hosts = [...(hosts ?? []), ...listed.value.map(h => ({ ...h, agent: agent.name }))];
 		}
-		const hosts = listed.value;
+		return hosts;
+	}
+
+	#setError(agent: AgentName, error: string | undefined) {
+		const before = this.#errors.get(agent);
+		if (error === undefined) {
+			if (before !== undefined) this.#log("info", `Portal host: ${agent} answers again`);
+			this.#errors.delete(agent);
+		} else {
+			if (error !== before) this.#log("warn", `Portal host: ${error}`);
+			this.#errors.set(agent, error);
+		}
+	}
+
+	async #fetch(): Promise<Array<[OmpHost, Link]>> {
+		const agents = this.#installed();
+		this.agents = agents.map(a => a.name);
 		const links = new Map<string, LinkResult>();
 		const pairs: Array<[OmpHost, Link]> = [];
-		for (const host of hosts) {
-			const key = `${host.instanceId}\u0000${host.generation}`;
-			const result = await this.#withLink(host, this.#links.get(key));
-			links.set(key, result);
-			if (result.ok) pairs.push([host, result.value]);
+		const answered: Agent[] = [];
+		const hosts: OmpHost[] = [];
+		for (const agent of agents) {
+			const listed = await agent.list();
+			if (!listed.ok) {
+				this.#setError(agent.name, listed.error);
+				continue;
+			}
+			this.#setError(agent.name, undefined);
+			answered.push(agent);
+			for (const listedHost of listed.value) {
+				const host: OmpHost = { ...listedHost, agent: agent.name };
+				hosts.push(host);
+				const key = `${agent.name}\u0000${host.instanceId}\u0000${host.generation}`;
+				const result = await this.#withLink(agent, host, this.#links.get(key));
+				links.set(key, result);
+				if (result.ok) pairs.push([host, result.value]);
+			}
 		}
-		if (this.ompError) this.#log("info", "Portal host: omp answers again");
+		for (const name of this.#errors.keys()) if (!agents.some(a => a.name === name)) this.#errors.delete(name);
 		this.#links = links;
-		this.ompError = null;
 		const live = new Set(hosts.map(h => h.sessionId).filter((s): s is string => typeof s === "string"));
 		this.#live = live;
 		this.#settle(live);
 		this.#settleNew(live);
-		await this.#offer(live);
-		this.#observe(hosts);
+		await this.#offer(answered, live);
+		this.listError = agents.length === 0 ? NONE_INSTALLED : this.#errors.size > 0 ? [...this.#errors.values()].join("\n") : null;
+		this.#observe(answered.length > 0 ? hosts : undefined);
 		return pairs;
 	}
 
 	// A link is fetched once per room generation; a failed fetch is tried again, logged when it first fails.
-	async #withLink(host: OmpHost, previous: LinkResult | undefined): Promise<LinkResult> {
+	async #withLink(agent: Agent, host: OmpHost, previous: LinkResult | undefined): Promise<LinkResult> {
 		if (previous?.ok) return previous;
-		const result = await this.#deps.omp.link(host);
+		const result = await agent.link(host);
 		if (!result.ok && previous === undefined) this.#log("warn", `Portal host: left out a session: ${result.error}`);
 		return result;
+	}
+
+	#agentOf(sid: string): string {
+		return this.#saved.get(sid)?.agent ?? this.news.get(sid)?.agent ?? "omp";
 	}
 
 	// A start is over once omp shares the session, or failed at its deadline.
@@ -552,8 +603,12 @@ export class Host {
 			if (live.has(sid)) this.starting.delete(sid);
 			else if (now >= deadline) {
 				this.starting.delete(sid);
-				this.#log("warn", `Portal host: omp didn't share ${sid} in time`);
-				this.failed.set(sid, "omp didn't share it in time: look at it on the computer (its Rex tab, or omp's session list).");
+				const agent = this.#agentOf(sid);
+				this.#log("warn", `Portal host: ${agent} didn't share ${sid} in time`);
+				this.failed.set(
+					sid,
+					`${agent} didn't share it in time: look at it on the computer (its Rex tab, or ${agent}'s session list).`,
+				);
 			}
 		}
 	}
@@ -563,55 +618,81 @@ export class Host {
 		for (const [sid, e] of this.news) {
 			if (live.has(sid)) this.news.delete(sid);
 			else if (e.deadline !== null && now >= e.deadline) {
-				this.#log("warn", `Portal host: omp didn't share the new session ${sid} in time`);
+				this.#log("warn", `Portal host: ${e.agent} didn't share the new session ${sid} in time`);
 				this.news.set(sid, {
 					...e,
 					deadline: null,
-					error: "omp didn't share it in time: look at it on the computer (its Rex tab, or omp's session list).",
+					error: `${e.agent} didn't share it in time: look at it on the computer (its Rex tab, or ${e.agent}'s session list).`,
 				});
 			}
 		}
 	}
 
-	// The newest saved sessions that aren't shared, and the folders of the newest ones, to the minute.
-	async #offer(live: Set<string>) {
-		const { entries, folders, catalog } = this.#deps.sessions.newest(MAX_STOPPED, MAX_FOLDERS, live, this.#catalog);
-		this.#catalog = catalog;
-		const held = await this.#deps.omp.lease(entries.map(e => e.sid));
-		if (!held.ok) {
-			if (held.error !== this.ompError) this.#log("warn", `Portal host: ${held.error}`);
-			this.stopped = [];
-			this.folders = [];
-			this.ompError = held.error;
-			return;
+	/**
+	 * The newest saved sessions of the agents that answered that aren't shared,
+	 * and the folders of the newest ones, to the minute. omp and pi saving into
+	 * one directory each keep their own files.
+	 */
+	async #offer(agents: Agent[], live: Set<string>) {
+		const roots = agents.map(a => a.sessionsDir());
+		const entries: Array<Sessions.Entry & { agent: AgentName; open: boolean }> = [];
+		const folders = new Map<string, number>();
+		const catalogs = new Map<AgentName, Sessions.Catalog>();
+		for (const [i, agent] of agents.entries()) {
+			const shared = roots.indexOf(roots[i]) !== roots.lastIndexOf(roots[i]);
+			const found = this.#deps.sessions.newest(
+				MAX_STOPPED,
+				MAX_FOLDERS,
+				live,
+				this.#catalogs.get(agent.name),
+				roots[i],
+				shared ? agent.name : undefined,
+			);
+			catalogs.set(agent.name, found.catalog);
+			const held = await agent.lease(found.entries.map(e => e.sid));
+			if (!held.ok) {
+				this.#setError(agent.name, held.error);
+				continue;
+			}
+			for (const e of found.entries) entries.push({ ...e, agent: agent.name, open: held.value.has(e.sid) });
+			for (const f of found.folders) folders.set(f.path, Math.max(folders.get(f.path) ?? 0, f.used));
 		}
+		this.#catalogs = catalogs;
 		const minute = (ms: number) => Math.floor(ms / 60_000) * 60_000;
-		this.stopped = entries.map(e => ({
+		const newest = entries
+			.sort((a, b) => b.modified - a.modified)
+			.filter((e, i, all) => all.findIndex(x => x.sid === e.sid) === i)
+			.slice(0, MAX_STOPPED);
+		this.#saved = new Map(newest.map(e => [e.sid, { agent: e.agent, path: e.path }]));
+		this.stopped = newest.map(e => ({
 			sid: e.sid,
 			title: e.title,
 			cwd: e.cwd,
 			modified: minute(e.modified),
-			open: held.value.has(e.sid),
+			open: e.open,
 			starting: this.starting.has(e.sid),
 			error: this.failed.get(e.sid) ?? null,
+			agent: e.agent,
 		}));
-		const offered = new Set(entries.map(e => e.sid));
-		for (const sid of this.failed.keys()) if (!offered.has(sid)) this.failed.delete(sid);
-		this.folders = folders.map(f => ({ path: f.path, used: minute(f.used) }));
+		for (const sid of this.failed.keys()) if (!this.#saved.has(sid)) this.failed.delete(sid);
+		this.folders = [...folders]
+			.sort(([, a], [, b]) => b - a)
+			.slice(0, MAX_FOLDERS)
+			.map(([path, used]) => ({ path, used: minute(used) }));
 	}
 
 	#newList(): NewEntry[] {
 		return [...this.news]
 			.sort(([, a], [, b]) => a.at - b.at)
-			.map(([sid, e]) => ({ sid, cwd: e.cwd, starting: e.deadline !== null, error: e.error }));
+			.map(([sid, e]) => ({ sid, cwd: e.cwd, starting: e.deadline !== null, error: e.error, agent: e.agent }));
 	}
 
 	// ── starting sessions ──
 
-	/** A headless omp the runner started exited: a start it hadn't finished failed. */
+	/** A headless session the runner started exited: a start it hadn't finished failed. */
 	exited(sid: string, code: number): void {
 		void this.#serial(() => {
-			const sentence = `omp stopped (exit ${code}) before it shared the session: look at it on the computer.`;
+			const sentence = `${this.#agentOf(sid)} stopped (exit ${code}) before it shared the session: look at it on the computer.`;
 			if (this.starting.delete(sid)) this.failed.set(sid, sentence);
 			const e = this.news.get(sid);
 			if (e && e.deadline !== null) this.news.set(sid, { ...e, deadline: null, error: sentence });
@@ -623,9 +704,20 @@ export class Host {
 		const entry = this.stopped.find(e => e.sid === sid);
 		if (!entry || entry.open || this.starting.has(sid)) return;
 		if (!this.#deps.isDir(entry.cwd)) return this.#fail(sid, `Its folder ${entry.cwd} isn't on the computer any more.`);
-		const started = await this.#deps.runner.start({ sid, cwd: entry.cwd, title: entry.title } satisfies StartRequest);
+		const saved = this.#saved.get(sid);
+		const agent = saved?.agent ?? "omp";
+		const started = await this.#deps.runner.start({
+			agent,
+			sid,
+			cwd: entry.cwd,
+			title: entry.title,
+			path: saved?.path,
+		} satisfies StartRequest);
 		if (!started.ok) return this.#fail(sid, started.error);
-		this.#log("info", `Portal host: a phone resumed ${sid} (${started.value === "rex" ? "in Rex" : "headless"})`);
+		this.#log(
+			"info",
+			`Portal host: a phone resumed the ${agent} session ${sid} (${started.value === "rex" ? "in Rex" : "headless"})`,
+		);
 		this.starting.set(sid, this.#deps.monotonic() + (this.#opts.startMs ?? START_MS));
 		this.failed.delete(sid);
 	}
@@ -635,16 +727,21 @@ export class Host {
 		this.failed.set(sid, sentence);
 	}
 
-	// Starts a new session in an offered folder, under an id omp doesn't know yet.
+	// Starts a new session of an agent this computer has, in an offered folder, under an id no agent knows yet.
 	async #newSession(request: NewRequest) {
 		const { sid, cwd, text } = request;
 		if (this.#known(sid)) return;
+		const agent = this.#installed().find(a => a.name === request.agent)?.name;
+		if (!agent) return this.#newFailed(request, `The computer can't start ${request.agent} sessions: it isn't installed there.`);
 		if (!this.folders.some(f => f.path === cwd))
 			return this.#newFailed(request, `${cwd} isn't one of the folders the computer offers.`);
 		if (!this.#deps.isDir(cwd)) return this.#newFailed(request, `Its folder ${cwd} isn't on the computer any more.`);
-		const started = await this.#deps.runner.start({ sid, cwd, title: text, text });
+		const started = await this.#deps.runner.start({ agent, sid, cwd, title: text, text });
 		if (!started.ok) return this.#newFailed(request, started.error);
-		this.#log("info", `Portal host: a phone started a new session ${sid} (${started.value === "rex" ? "in Rex" : "headless"})`);
+		this.#log(
+			"info",
+			`Portal host: a phone started a new ${agent} session ${sid} (${started.value === "rex" ? "in Rex" : "headless"})`,
+		);
 		this.#putNew(request, this.#deps.monotonic() + (this.#opts.startMs ?? START_MS), null);
 	}
 
@@ -654,7 +751,7 @@ export class Host {
 			this.news.has(sid) ||
 			this.starting.has(sid) ||
 			this.stopped.some(e => e.sid === sid) ||
-			this.#deps.sessions.known(sid)
+			this.#deps.agents.some(a => this.#deps.sessions.known(sid, a.sessionsDir()))
 		);
 	}
 
@@ -664,8 +761,8 @@ export class Host {
 	}
 
 	// Keeps the 8 newest.
-	#putNew({ sid, cwd }: NewRequest, deadline: number | null, error: string | null) {
-		this.news.set(sid, { cwd, at: this.#deps.monotonic(), deadline, error });
+	#putNew({ sid, cwd, agent }: NewRequest, deadline: number | null, error: string | null) {
+		this.news.set(sid, { cwd, agent, at: this.#deps.monotonic(), deadline, error });
 		const kept = [...this.news].sort(([, a], [, b]) => b.at - a.at).slice(0, MAX_NEW);
 		this.news = new Map(kept);
 	}
@@ -688,7 +785,7 @@ export class Host {
 		}
 	}
 
-	// The notices since the last look: the sessions' changes (`hosts`, undefined when omp couldn't be asked) and the spool.
+	// The notices since the last look: the sessions' changes (`hosts`, undefined when no agent could be asked) and the spool.
 	#observe(hosts: OmpHost[] | undefined) {
 		const now = this.#deps.monotonic();
 		const since = this.#deps.now() - NOTICE_MS;

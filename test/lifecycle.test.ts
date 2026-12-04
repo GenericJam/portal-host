@@ -53,18 +53,25 @@ function makeHost(dir: string, configPath: string, extra: { spool?: string; host
 	const logs: string[] = [];
 	const host = new Host(
 		{
-			omp: {
-				list: async () => ({ ok: true, value: extra.hosts?.() ?? [] }),
-				link: async () => ({ ok: false, error: "none" }),
-				lease: async () => ({ ok: true, value: new Set() }),
-			},
+			agents: [
+				{
+					name: "omp",
+					installed: () => true,
+					list: async () => ({ ok: true, value: extra.hosts?.() ?? [] }),
+					link: async () => ({ ok: false, error: "none" }),
+					lease: async () => ({ ok: true, value: new Set() }),
+					sessionsDir: () => dir,
+				},
+			],
 			runner: { start: async () => ({ ok: true, value: "headless" }), stopAll() {} },
 			openSocket: openHostSocket,
 			log: (level, text) => logs.push(`[${level}] ${text}`),
 			push: async () => ({ ok: true }),
 			sessions: {
 				newest: () => ({
-					entries: [{ sid: "11111111-2222-4333-8444-555566667777", title: "Saved", cwd: dir, modified: 0 }],
+					entries: [
+						{ sid: "11111111-2222-4333-8444-555566667777", title: "Saved", cwd: dir, modified: 0, path: "/s.jsonl", kind: "omp" },
+					],
 					folders: [{ path: dir, used: 0 }],
 					catalog: new Map(),
 				}),
@@ -164,13 +171,32 @@ describe("saved sessions", () => {
 		mkdirSync(join(root, "project", SIDS[0]), { recursive: true });
 
 		const { entries, folders, catalog } = newest(25, 12, new Set([SIDS[2]]), new Map(), root);
-		expect(entries).toEqual([
-			{ sid: SIDS[1], title: "First ask", cwd: "/gone/folder", modified: 2_000_000 },
-			{ sid: SIDS[0], title: "Named", cwd: work, modified: 1_000_000 },
+		expect(entries.map(({ path: _path, ...e }) => e)).toEqual([
+			{ sid: SIDS[1], title: "First ask", cwd: "/gone/folder", modified: 2_000_000, kind: "pi" },
+			{ sid: SIDS[0], title: "Named", cwd: work, modified: 1_000_000, kind: "omp" },
 		]);
 		expect(folders).toEqual([{ path: work, used: 3_000_000 }]);
 		expect(catalog.size).toBe(3);
 		expect(known(SIDS[0], root)).toBe(true);
 		expect(known("bbbbbbbb-0000-4000-8000-000000000001", root)).toBe(false);
+	});
+
+	test("pi's: the last session_info names it, past the first 64 KiB too; omp and pi in one directory each keep their own", () => {
+		const root = tmp();
+		const work = tmp();
+		session(root, SIDS[0], work, 1000, [
+			{ type: "session", version: 3, id: SIDS[0], cwd: work },
+			{ type: "session_info", name: "Early name" },
+			{ type: "message", message: { role: "user", content: "x".repeat(70_000) } },
+			{ type: "session_info", name: "Final name" },
+		]);
+		session(root, SIDS[1], work, 2000, [
+			{ type: "title", title: "omp work" },
+			{ type: "session", id: SIDS[1], cwd: work },
+		]);
+		const pi = newest(25, 12, new Set(), new Map(), root, "pi").entries;
+		expect(pi.map(e => [e.sid, e.title, e.kind])).toEqual([[SIDS[0], "Final name", "pi"]]);
+		expect(pi[0].path).toEndWith(`_${SIDS[0]}.jsonl`);
+		expect(newest(25, 12, new Set(), new Map(), root, "omp").entries.map(e => e.title)).toEqual(["omp work"]);
 	});
 });

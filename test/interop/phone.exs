@@ -72,6 +72,8 @@ room = pairing.link.room_id
 first = Interop.listing(room, fn l -> l.sessions != [] end, "the shared session")
 [session] = first.sessions
 if session.title != "Interop session", do: Interop.fail!("session title #{inspect(session.title)}")
+if session.agent != "omp", do: Interop.fail!("session agent #{inspect(session.agent)}")
+if first.agents != ["omp"], do: Interop.fail!("agents #{inspect(first.agents)}")
 if not Link.writable?(session.link), do: Interop.fail!("the session's link can't prompt")
 saved = Enum.find(first.stopped, &(&1.title == "Saved interop work"))
 if saved == nil, do: Interop.fail!("no saved session offered: #{inspect(first.stopped)}")
@@ -109,7 +111,7 @@ Interop.file_has(started, "--resume #{saved.sid}", "omp wasn't started to resume
 Interop.ok("resume started omp headless (no Rex)")
 
 sid = "0b6f5d1e-1111-4222-8333-#{:rand.uniform(899_999_999_999) + 100_000_000_000}"
-MacDirectory.new_session(client, sid, folder.path, "Say hi")
+MacDirectory.new_session(client, sid, folder.path, "Say hi", "omp")
 Interop.listing(room, fn l -> Enum.any?(l.new, &(&1.sid == sid and &1.starting)) end, "the new session starting")
 Interop.file_has(started, "--session-id #{sid}", "omp wasn't started new")
 Interop.ok("new session started in #{folder.path}")

@@ -1,16 +1,16 @@
 /** Where a phone's session runs: in Rex when a Rex server answers, else headless. */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import type { Subprocess } from "bun";
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OVERLAY, createRunner, label, ompArgs } from "../src/runner.ts";
+import { spawnScript } from "../src/pty.ts";
+import { OVERLAY, type StartRequest, createRunner, label, ompArgs, ompLaunch, piArgs, piLaunch } from "../src/runner.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "omp-portal-runner-"));
 const calls = join(dir, "rex-calls.txt");
 const rex = join(dir, "rex");
 const overlay = join(dir, "overlay.yml");
-const req = { sid: "11111111-2222-4333-8444-555566667777", cwd: dir, title: "Old work" };
+const req: StartRequest = { agent: "omp", sid: "11111111-2222-4333-8444-555566667777", cwd: dir, title: "Old work" };
 
 // A stand-in rex: `ls` answers when REX_UP is set, and every call is recorded.
 beforeAll(() => {
@@ -36,7 +36,7 @@ function runner() {
 	const exits: Array<[string, number]> = [];
 	const ended = Promise.withResolvers<number>();
 	const r = createRunner({
-		overlay,
+		launches: { omp: ompLaunch(overlay), pi: piLaunch },
 		log() {},
 		rexCommand: () => rex,
 		loginEnv: async () => ({ PATH: "/login/bin", API_KEY: "from-zshrc", BUN_BE_BUN: "1" }),
@@ -44,7 +44,7 @@ function runner() {
 		spawnHeadless(argv, cwd, env) {
 			spawned.push({ argv, cwd, env });
 			// A stand-in process: it "exits" when the test resolves `ended`.
-			return { exited: ended.promise, kill() {} } as unknown as Subprocess;
+			return { exited: ended.promise, kill() {} };
 		},
 	});
 	return { r, spawned, exits, ended };
@@ -94,10 +94,53 @@ describe("runner", () => {
 		expect(ompArgs(req, "/o.yml")).toEqual(["--resume", req.sid, "--config", "/o.yml"]);
 	});
 
+	test("pi's words: resume by the saved file; a new one's first message after --, never read as a file", () => {
+		const pi: StartRequest = { ...req, agent: "pi", path: "/s/2026_x.jsonl" };
+		expect(piArgs(pi)).toEqual(["--session", "/s/2026_x.jsonl"]);
+		expect(piArgs({ ...pi, text: "" })).toEqual(["--session-id", req.sid]);
+		expect(piArgs({ ...pi, text: "-v please" })).toEqual(["--session-id", req.sid, "--", "-v please"]);
+		expect(piArgs({ ...pi, text: "@/etc/passwd" })).toEqual(["--session-id", req.sid, "--", " @/etc/passwd"]);
+	});
+
+	test("Rex running: a pi session opens in Rex as pi", async () => {
+		process.env.REX_UP = "1";
+		writeFileSync(calls, "");
+		const { r } = runner();
+		const pi: StartRequest = { ...req, agent: "pi", path: join(dir, "s.jsonl") };
+		expect(await r.start(pi)).toEqual({ ok: true, value: "rex" });
+		const lines = readFileSync(calls, "utf8").trim().split("\n");
+		expect(lines.at(-1)).toBe(
+			`--autostart=false window new -s s-9 Old work --focus=false --cwd ${dir} --interactive --json -- /nonexistent/pi --session ${pi.path}`,
+		);
+	});
+
+	test("an agent the runner can't start: an error the phone shows", async () => {
+		const r = createRunner({ launches: {}, log() {} });
+		expect(await r.start({ ...req, agent: "pi" })).toEqual({ ok: false, error: "This computer can't start pi sessions." });
+	});
+
 	test("tab labels never start with a dash and stay short", () => {
 		expect(label("--config=/tmp/x\nmore", "/a/b")).toBe("config=/tmp/x");
 		expect(label(null, "/a/project")).toBe("project");
 		expect(label("x".repeat(60), "/a")).toBe(`${"x".repeat(39)}…`);
 		expect(label("\u202e", "/")).toBe("omp");
+	});
+});
+
+describe("a terminal under Node (script)", () => {
+	test("the program gets a 120×40 terminal and stdin that doesn't end; its status comes back; kill stops it", async () => {
+		const out = join(dir, "pty.txt");
+		const done = spawnScript(
+			["/bin/sh", "-c", `stty size > ${out}; exec 3<&0; (cat <&3 > /dev/null; echo ended >> ${out}) & sleep 1; exit 3`],
+			dir,
+			{
+				PATH: process.env.PATH ?? "/usr/bin:/bin",
+			},
+		);
+		expect(await done.exited).toBe(3);
+		expect(readFileSync(out, "utf8")).toBe("40 120\n");
+		const held = spawnScript(["/bin/sh", "-c", "sleep 30"], dir, { PATH: process.env.PATH ?? "/usr/bin:/bin" });
+		held.kill();
+		expect(await held.exited).not.toBe(0);
 	});
 });

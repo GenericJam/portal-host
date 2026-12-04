@@ -1,13 +1,13 @@
 /**
- * Starts a saved omp session again, or a new one, when a paired phone asks:
- * in Rex when a Rex server is running (`Mix.Portal.Rex`), else in a headless
- * omp this host keeps alive.
+ * Starts a saved session again, or a new one, when a paired phone asks: in
+ * Rex when a Rex server is running (`Mix.Portal.Rex`), else headless, in a
+ * pseudo-terminal this host keeps alive (`pty.ts`).
  *
- * Either way the session runs omp's interactive mode with an overlay that
- * sets `collab.autoStart: control` for that omp, so it shares itself and
- * `omp collab list` lists it (omp's `--mode rpc` has no Collab, so "headless"
- * is the interactive omp in a pseudo-terminal this host holds). Each word goes
- * to rex or omp as its own argument, never through a shell on this side.
+ * Either way the session runs its agent's interactive mode, which shares
+ * itself: omp with an overlay that sets `collab.autoStart: control` (omp's
+ * `--mode rpc` has no Collab), pi through this package's pi extension, which
+ * shares every pi session while the computer is paired. Each word goes to
+ * rex, omp or pi as its own argument, never through a shell on this side.
  *
  * In Rex the session opens in a new tab of the Rex session `portal` (made when
  * there is none), without taking the focus, with the login shell's
@@ -15,11 +15,13 @@
  * login shell's interactive environment too (`shellEnv`), so it sees the same
  * PATH and API keys, and lives as long as this host.
  */
-import type { Subprocess } from "bun";
+import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import type { AgentName } from "./directory.ts";
 import type { Result } from "./omp.ts";
-import { childEnv, field, ompExecutable, runJson } from "./proc.ts";
+import { childEnv, field, ompExecutable, piExecutable, runJson, which } from "./proc.ts";
+import { type Child, spawnTerminal } from "./pty.ts";
 import { basename, clip } from "./text.ts";
 
 const SESSION_LABEL = "portal";
@@ -28,12 +30,15 @@ const MAX_LABEL = 40;
 export const OVERLAY = "collab:\n  autoStart: control\n";
 
 export interface StartRequest {
+	agent: AgentName;
 	sid: string;
 	cwd: string;
 	/** The saved session's title, or a new session's first message. */
 	title: string | null;
 	/** A new session's first message (`""` for none); absent to resume. */
 	text?: string;
+	/** The saved session's file, when the agent resumes by path (pi). */
+	path?: string;
 }
 
 export type Where = "rex" | "headless";
@@ -44,6 +49,19 @@ export interface Runner {
 	stopAll(): void;
 }
 
+/** How to start one agent. */
+export interface Launch {
+	/** The command Rex runs (its own PATH finds it). */
+	command(): string;
+	/** The executable a headless session runs, undefined when it isn't installed. */
+	executable(): string | undefined;
+	/** Why it can't start: it isn't installed. */
+	missing: string;
+	args(req: StartRequest): string[];
+	/** Runs before each start (omp's overlay file). */
+	prepare?(): Result<undefined>;
+}
+
 /** omp's arguments: resume `sid`, or start it new with its first message after `--`. */
 export function ompArgs(req: StartRequest, overlay: string): string[] {
 	if (req.text === undefined) return ["--resume", req.sid, "--config", overlay];
@@ -51,14 +69,42 @@ export function ompArgs(req: StartRequest, overlay: string): string[] {
 	return ["--session-id", req.sid, "--config", overlay, ...message];
 }
 
+/**
+ * pi's arguments: resume the saved file (by its path, so pi never asks which
+ * session an id means), or start `sid` new with its first message after `--`.
+ * pi reads a message starting with `@` as a file to attach: a space keeps it text.
+ */
+export function piArgs(req: StartRequest): string[] {
+	if (req.text === undefined) return ["--session", req.path ?? req.sid];
+	const text = req.text.startsWith("@") ? ` ${req.text}` : req.text;
+	return ["--session-id", req.sid, ...(req.text.trim() === "" ? [] : ["--", text])];
+}
+
+export function ompLaunch(overlay: string): Launch {
+	return {
+		command: () => process.env.PORTAL_OMP || "omp",
+		executable: ompExecutable,
+		missing: "omp isn't on the PATH (or set $PORTAL_OMP to it).",
+		args: req => ompArgs(req, overlay),
+		prepare: () => writeOverlay(overlay),
+	};
+}
+
+export const piLaunch: Launch = {
+	command: () => process.env.PORTAL_PI || "pi",
+	executable: piExecutable,
+	missing: "pi isn't on the PATH (or set $PORTAL_PI to it).",
+	args: piArgs,
+};
+
 /** The tab's name: the title's first line, else the folder; never starting with a dash, short. */
-export function label(title: string | null, cwd: string): string {
+export function label(title: string | null, cwd: string, agent: AgentName = "omp"): string {
 	const first = title ? (title.trim().split("\n")[0] ?? "") : "";
 	const text = (first !== "" ? first : basename(cwd))
 		.replace(/[\p{Cc}\p{Cf}]/gu, " ")
 		.replace(/^-+/, "")
 		.trim();
-	return text === "" ? "omp" : clip(text, MAX_LABEL);
+	return text === "" ? agent : clip(text, MAX_LABEL);
 }
 
 function writeOverlay(path: string): Result<undefined> {
@@ -75,19 +121,19 @@ function writeOverlay(path: string): Result<undefined> {
 }
 
 export interface RunnerDeps {
-	overlay: string;
+	launches: Partial<Record<AgentName, Launch>>;
 	log: (level: "info" | "warn", text: string) => void;
-	/** A headless omp ended: the host marks its start failed if omp hadn't shared it yet. */
+	/** A headless session ended: the host marks its start failed if it hadn't been shared yet. */
 	onExit?: (sid: string, code: number) => void;
-	/** Starts a headless omp; the default runs it in a pseudo-terminal. */
-	spawnHeadless?: (argv: string[], cwd: string, env: Record<string, string>) => Subprocess;
+	/** Starts a headless session; the default runs it in a pseudo-terminal. */
+	spawnHeadless?: (argv: string[], cwd: string, env: Record<string, string>) => Child;
 	/** The login shell's environment; the default asks the shell. */
 	loginEnv?: () => Promise<Record<string, string>>;
 	rexCommand?: () => string | undefined;
 }
 
 function rexCommand(): string | undefined {
-	return Bun.which(process.env.PORTAL_REX || "rex") ?? undefined;
+	return which(process.env.PORTAL_REX || "rex");
 }
 
 async function rex(cmd: string, args: string[]) {
@@ -104,26 +150,30 @@ async function rex(cmd: string, args: string[]) {
  */
 async function shellEnv(): Promise<Record<string, string>> {
 	const shell = process.env.SHELL || (process.platform === "darwin" ? "/bin/zsh" : "/bin/sh");
+	const { promise, resolve } = Promise.withResolvers<{ out: string; code: number }>();
 	try {
-		const proc = Bun.spawn([shell, "-l", "-i", "-c", "/usr/bin/env -0"], {
-			stdin: "ignore",
-			stdout: "pipe",
-			stderr: "ignore",
+		const child = spawn(shell, ["-l", "-i", "-c", "/usr/bin/env -0"], {
+			stdio: ["ignore", "pipe", "ignore"],
 			env: childEnv(),
 			timeout: 15_000,
 		});
-		const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-		const entries = out.split("\0");
-		// Whatever the shell's startup files printed sticks to the first entry: keep its last line only.
-		entries[0] = entries[0].slice(entries[0].lastIndexOf("\n") + 1);
-		const env: Record<string, string> = {};
-		for (const entry of entries) {
-			const eq = entry.indexOf("=");
-			if (eq > 0) env[entry.slice(0, eq)] = entry.slice(eq + 1);
-		}
-		if (code === 0 && env.PATH) return env;
-	} catch {}
-	return childEnv();
+		const chunks: Buffer[] = [];
+		child.stdout.on("data", (b: Buffer) => chunks.push(b));
+		child.on("error", () => resolve({ out: "", code: 1 }));
+		child.on("close", code => resolve({ out: Buffer.concat(chunks).toString("utf8"), code: code ?? 1 }));
+	} catch {
+		resolve({ out: "", code: 1 });
+	}
+	const { out, code } = await promise;
+	const entries = out.split("\0");
+	// Whatever the shell's startup files printed sticks to the first entry: keep its last line only.
+	entries[0] = entries[0].slice(entries[0].lastIndexOf("\n") + 1);
+	const env: Record<string, string> = {};
+	for (const entry of entries) {
+		const eq = entry.indexOf("=");
+		if (eq > 0) env[entry.slice(0, eq)] = entry.slice(eq + 1);
+	}
+	return code === 0 && env.PATH ? env : childEnv();
 }
 
 const SHELL_ENV_MS = 5 * 60_000;
@@ -135,47 +185,46 @@ function cachedShellEnv(): Promise<Record<string, string>> {
 	return cachedEnv.env;
 }
 
-function defaultSpawn(argv: string[], cwd: string, env: Record<string, string>): Subprocess {
-	return Bun.spawn(argv, {
-		cwd,
-		env,
-		// The data is read and dropped: omp's TUI needs a terminal, nobody watches it here.
-		terminal: { cols: 120, rows: 40, data() {} },
-	} as Parameters<typeof Bun.spawn>[1]);
-}
-
 export function createRunner(deps: RunnerDeps): Runner {
-	const headless = new Map<string, Subprocess>();
+	const headless = new Map<string, Child>();
 	const findRex = deps.rexCommand ?? rexCommand;
-	const spawn = deps.spawnHeadless ?? defaultSpawn;
+	const spawnHeadless = deps.spawnHeadless ?? spawnTerminal;
 	const loginEnv = deps.loginEnv ?? cachedShellEnv;
 
-	async function inRex(cmd: string, sessions: unknown, req: StartRequest, args: string[]): Promise<Result<Where>> {
+	async function inRex(cmd: string, sessions: unknown, req: StartRequest, launch: Launch): Promise<Result<Where>> {
 		if (!Array.isArray(sessions)) return { ok: false, error: "rex ls said something unexpected." };
 		const id = sessions.find(s => s?.label === SESSION_LABEL && typeof s.session_id === "string")?.session_id;
-		const name = label(req.title, req.cwd);
+		const name = label(req.title, req.cwd, req.agent);
 		const where = id ? ["window", "new", "-s", id, name, "--focus=false"] : ["new", SESSION_LABEL, `--window=${name}`];
-		const omp = process.env.PORTAL_OMP || "omp";
-		const created = await rex(cmd, [...where, "--cwd", req.cwd, "--interactive", "--json", "--", omp, ...args]);
+		const created = await rex(cmd, [
+			...where,
+			"--cwd",
+			req.cwd,
+			"--interactive",
+			"--json",
+			"--",
+			launch.command(),
+			...launch.args(req),
+		]);
 		return created.ok ? { ok: true, value: "rex" } : created;
 	}
 
-	async function inHeadless(req: StartRequest, args: string[]): Promise<Result<Where>> {
-		const omp = ompExecutable();
-		if (!omp) return { ok: false, error: "omp isn't on the PATH (or set $PORTAL_OMP to it)." };
+	async function inHeadless(req: StartRequest, launch: Launch): Promise<Result<Where>> {
+		const program = launch.executable();
+		if (!program) return { ok: false, error: launch.missing };
 		const env: Record<string, string> = { ...(await loginEnv()), TERM: "xterm-256color" };
 		delete env.BUN_BE_BUN;
-		let proc: Subprocess;
+		let child: Child;
 		try {
-			proc = spawn([omp, ...args], req.cwd, env);
+			child = spawnHeadless([program, ...launch.args(req)], req.cwd, env);
 		} catch (e) {
-			return { ok: false, error: `Couldn't start omp: ${(e as Error).message}` };
+			return { ok: false, error: `Couldn't start ${req.agent}: ${(e as Error).message}` };
 		}
-		headless.set(req.sid, proc);
-		proc.exited.then(code => {
-			if (headless.get(req.sid) !== proc) return;
+		headless.set(req.sid, child);
+		child.exited.then(code => {
+			if (headless.get(req.sid) !== child) return;
 			headless.delete(req.sid);
-			deps.log("info", `Portal host: the headless omp of ${req.sid} exited (${code})`);
+			deps.log("info", `Portal host: the headless ${req.agent} of ${req.sid} exited (${code})`);
 			deps.onExit?.(req.sid, code);
 		});
 		return { ok: true, value: "headless" };
@@ -183,19 +232,20 @@ export function createRunner(deps: RunnerDeps): Runner {
 
 	return {
 		async start(req) {
-			const written = writeOverlay(deps.overlay);
-			if (!written.ok) return written;
-			const args = ompArgs(req, deps.overlay);
+			const launch = deps.launches[req.agent];
+			if (!launch) return { ok: false, error: `This computer can't start ${req.agent} sessions.` };
+			const prepared = launch.prepare?.();
+			if (prepared && !prepared.ok) return prepared;
 			const cmd = findRex();
 			// Rex only when a server answers: rex never starts one from here.
 			const ls = cmd ? await rex(cmd, ["ls", "--json"]) : undefined;
-			if (cmd && ls?.ok) return inRex(cmd, field(ls.json, "sessions"), req, args);
-			return inHeadless(req, args);
+			if (cmd && ls?.ok) return inRex(cmd, field(ls.json, "sessions"), req, launch);
+			return inHeadless(req, launch);
 		},
 		stopAll() {
-			for (const [sid, proc] of headless) {
+			for (const [sid, child] of headless) {
 				headless.delete(sid);
-				proc.kill("SIGTERM");
+				child.kill("SIGTERM");
 			}
 		},
 	};

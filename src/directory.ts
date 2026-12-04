@@ -3,9 +3,14 @@
  * a Collab relay where this computer publishes its omp sessions to the phones
  * paired with it.
  *
- * Phone → host frames: `list`, `resume` (sid), `new` (sid, cwd, text) and
- * `push` (platform, token). Host → phones: `sessions`, a JSON `body` signed
- * with the computer's Ed25519 key, whose public half is in the pairing code.
+ * Phone → host frames: `list`, `resume` (sid), `new` (sid, cwd, text,
+ * agent) and `push` (platform, token). Host → phones: `sessions`, a JSON
+ * `body` signed with the computer's Ed25519 key, whose public half is in the
+ * pairing code.
+ *
+ * Each listed session, stopped and new one names its `agent` (`omp` or
+ * `pi`), and the listing names the `agents` this computer can start. A phone
+ * from before agents ignores both; a `new` without `agent` starts omp.
  */
 import { createHash, createPrivateKey, createPublicKey, randomBytes, sign, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -22,6 +27,14 @@ export const MAX_FALLBACKS = 3;
 export type Platform = "android" | "ios";
 export type NoticeKind = "done" | "input" | "agent";
 export const PLATFORMS: readonly Platform[] = ["android", "ios"];
+
+/** The coding agents this host serves. */
+export type AgentName = "omp" | "pi";
+
+/** A string shaped like an agent's name (`Directory.agent?/1`): what the phone may send. */
+export function isAgentName(agent: unknown): agent is string {
+	return typeof agent === "string" && /^[a-z][a-z0-9-]{0,15}$/.test(agent);
+}
 
 /** An omp session id: lowercase hex and dashes, never a leading dash (it can't read as an option). */
 export function isSid(sid: unknown): sid is string {
@@ -53,13 +66,17 @@ export interface NewRequest {
 	sid: string;
 	cwd: string;
 	text: string;
+	/** The agent to start (absent in the frame: omp); the host still checks it can start it. */
+	agent: string;
 }
 
 export function newRequest(frame: Frame): NewRequest | undefined {
 	const { t, v, sid, cwd, text } = frame;
+	const agent = "agent" in frame ? frame.agent : "omp";
 	if (t !== "new" || v !== V || !isSid(sid) || !isPath(cwd) || typeof text !== "string") return undefined;
 	if (Buffer.byteLength(text) > MAX_TEXT || !text.isWellFormed() || text.includes("\0")) return undefined;
-	return { sid, cwd, text };
+	if (!isAgentName(agent)) return undefined;
+	return { sid, cwd, text, agent };
 }
 
 export function pushRequest(frame: Frame): { platform: Platform; token: string } | undefined {
@@ -74,7 +91,7 @@ export function pushRequest(frame: Frame): { platform: Platform; token: string }
 
 export const listFrame = () => ({ t: "list", v: V });
 export const resumeFrame = (sid: string) => ({ t: "resume", v: V, sid });
-export const newFrame = (sid: string, cwd: string, text: string) => ({ t: "new", v: V, sid, cwd, text });
+export const newFrame = (sid: string, cwd: string, text: string, agent: string) => ({ t: "new", v: V, sid, cwd, text, agent });
 export const pushFrame = (platform: Platform, token: string) => ({ t: "push", v: V, platform, token });
 
 // ── keys ──
@@ -115,7 +132,7 @@ export function newRoom(relay = DEFAULT_RELAY): Link {
 
 // ── the listing ──
 
-/** An entry of `omp collab list --json`. */
+/** An entry of `omp collab list --json` (or pi's registry), with its `agent` when the host knows it. */
 export type OmpHost = Record<string, unknown>;
 
 export interface Stopped {
@@ -126,6 +143,7 @@ export interface Stopped {
 	open: boolean;
 	starting: boolean;
 	error: string | null;
+	agent?: AgentName;
 }
 
 export interface Folder {
@@ -138,6 +156,7 @@ export interface NewEntry {
 	cwd: string;
 	starting: boolean;
 	error: string | null;
+	agent?: string;
 }
 
 export interface Notice {
@@ -155,6 +174,8 @@ export interface Extra {
 	new?: NewEntry[];
 	push?: Platform[];
 	notices?: Notice[];
+	/** The agents this computer can start; left out of the body when absent. */
+	agents?: AgentName[];
 }
 
 export interface Mac {
@@ -171,8 +192,12 @@ function model(m: unknown): string | null {
 	return null;
 }
 
+// The `agent` key only when there is one, as the Elixir side (`Map.take`).
+const withAgent = (agent: unknown) => (agent === undefined ? {} : { agent });
+
 function sessionJson(host: OmpHost, link: Link) {
 	return {
+		...withAgent(host.agent),
 		id: host.instanceId ?? null,
 		sid: host.sessionId ?? null,
 		title: host.sessionName ?? null,
@@ -199,7 +224,7 @@ export function listingBody(
 		room: mac.room,
 		at,
 		sessions: sessions.map(([host, link]) => sessionJson(host, link)),
-		stopped: (extra.stopped ?? []).map(({ sid, title, cwd, modified, open, starting, error }) => ({
+		stopped: (extra.stopped ?? []).map(({ sid, title, cwd, modified, open, starting, error, agent }) => ({
 			sid,
 			title,
 			cwd,
@@ -207,11 +232,13 @@ export function listingBody(
 			open,
 			starting,
 			error,
+			...withAgent(agent),
 		})),
 		folders: (extra.folders ?? []).map(({ path, used }) => ({ path, used })),
-		new: (extra.new ?? []).map(({ sid, cwd, starting, error }) => ({ sid, cwd, starting, error })),
+		new: (extra.new ?? []).map(({ sid, cwd, starting, error, agent }) => ({ sid, cwd, starting, error, ...withAgent(agent) })),
 		push: extra.push ?? [],
 		notices: (extra.notices ?? []).map(({ id, sid, kind, title, body, at }) => ({ id, sid, kind, title, body, at })),
+		...(extra.agents === undefined ? {} : { agents: extra.agents }),
 		error,
 	});
 }
@@ -306,7 +333,7 @@ export function readPairing(text: string): Parsed<Pairing> {
 let words: string[] | undefined;
 
 function wordList(): string[] {
-	words ??= readFileSync(join(import.meta.dir, "..", "words", "bip39_english.txt"), "utf8")
+	words ??= readFileSync(join(import.meta.dirname, "..", "words", "bip39_english.txt"), "utf8")
 		.split("\n")
 		.filter(w => w !== "");
 	if (words.length !== 2048) throw new Error("the word list must hold 2048 words");

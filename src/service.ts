@@ -1,16 +1,18 @@
 /**
  * Running the host at login: a macOS LaunchAgent or a systemd user unit that
  * runs `daemon.ts` with the omp executable (`BUN_BE_BUN=1`, so omp's embedded
- * Bun runs it: nothing else to install). Both restart a host that failed and
- * leave one that stopped on purpose.
+ * Bun runs it) when omp is installed, else with Node (22.19 or later, which
+ * runs TypeScript as it is: what pi runs on). Both restart a host that failed
+ * and leave one that stopped on purpose. The label and file names are the
+ * ones the omp-only package used, so installing again replaces its service.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { configPath } from "./config.ts";
 import { DAEMON, runningHost } from "./instance.ts";
-import { ompExecutable } from "./proc.ts";
+import { ompExecutable, which } from "./proc.ts";
 
 export const LABEL = "com.genericjam.omp-portal";
 export const UNIT = "omp-portal-host.service";
@@ -24,15 +26,22 @@ const PASSED = [
 	"PORTAL_RELAY",
 	"PORTAL_RELAY_FALLBACK",
 	"PORTAL_OMP_SESSIONS",
+	"PORTAL_PI",
+	"PORTAL_PI_SESSIONS",
+	"PORTAL_PI_RUN",
 	"PI_CODING_AGENT_DIR",
+	"PI_CODING_AGENT_SESSION_DIR",
 	"SHELL",
 ];
+
+/** The oldest Node that runs the host: it strips TypeScript types by default and has a global WebSocket. */
+export const MIN_NODE = [22, 19] as const;
 
 export type Platform = "launchd" | "systemd" | "none";
 
 export function servicePlatform(): Platform {
 	if (process.platform === "darwin") return "launchd";
-	if (process.platform === "linux" && Bun.which("systemctl")) return "systemd";
+	if (process.platform === "linux" && which("systemctl")) return "systemd";
 	return "none";
 }
 
@@ -47,24 +56,46 @@ export function logPath(): string {
 	return join(process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "omp-portal", "host.log");
 }
 
+export function nodeVersionOk(version: string): boolean {
+	const [major, minor] = version.replace(/^v/, "").split(".").map(Number);
+	return major > MIN_NODE[0] || (major === MIN_NODE[0] && minor >= MIN_NODE[1]);
+}
+
+export interface Launcher {
+	argv: string[];
+	/** omp's (or Bun's) runtime, which needs `BUN_BE_BUN=1`; else Node. */
+	bun: boolean;
+}
+
 /**
- * The program that runs `daemon.ts`: this omp (or the Bun running it), by the
- * `omp` on the PATH when that is the same binary, so an upgrade that moves
- * the binary (a Homebrew Cellar path) doesn't break the service.
+ * The program that runs `daemon.ts`: omp when it is installed, by the `omp`
+ * on the PATH (so an upgrade that moves the binary, a Homebrew Cellar path,
+ * doesn't break the service); else the Bun running this; else Node: this
+ * one, or the `node` on the PATH. Throws when there is none new enough.
  */
-export function launcher(): string[] {
-	const omp = Bun.which("omp");
-	try {
-		if (omp && realpathSync(omp) === realpathSync(process.execPath)) return [omp, DAEMON];
-	} catch {}
-	return [process.execPath, DAEMON];
+export function launcher(): Launcher {
+	const omp = ompExecutable();
+	if (omp) return { argv: [omp, DAEMON], bun: true };
+	if (process.versions.bun) return { argv: [process.execPath, DAEMON], bun: true };
+	const node = basename(process.execPath).startsWith("node") ? process.execPath : which("node");
+	if (!node) throw new Error("The host needs omp, or Node 22.19 or later, on the PATH.");
+	const version = node === process.execPath ? process.version : nodeVersion(node);
+	if (!version || !nodeVersionOk(version)) {
+		throw new Error(`The host needs Node ${MIN_NODE.join(".")} or later; ${node} is ${version ?? "unknown"}.`);
+	}
+	return { argv: [node, DAEMON], bun: false };
+}
+
+function nodeVersion(node: string): string | undefined {
+	const r = spawnSync(node, ["--version"], { encoding: "utf8" });
+	return r.status === 0 ? r.stdout.trim() : undefined;
 }
 
 /** The host's environment: this PATH, the pairing and the omp it uses, and the PORTAL_* settings now set. */
-export function hostEnv(): Record<string, string> {
+export function hostEnv(bun: boolean): Record<string, string> {
 	const env: Record<string, string> = {
 		PATH: process.env.PATH ?? "/usr/bin:/bin",
-		BUN_BE_BUN: "1",
+		...(bun ? { BUN_BE_BUN: "1" } : {}),
 		NODE_USE_SYSTEM_CA: "1",
 		PORTAL_HOST_CONFIG: configPath(),
 	};
@@ -130,7 +161,7 @@ export function unit(argv: string[], env: Record<string, string>, log: string): 
 		.map(k => `Environment=${quoted(`${k}=${env[k]}`)}`)
 		.join("\n");
 	return `[Unit]
-Description=Portal host for omp (serves this computer's omp sessions to the paired phones)
+Description=Portal host (serves this computer's omp and pi sessions to the paired phones)
 
 [Service]
 ExecStart=${argv.map(quoted).join(" ")}
@@ -166,14 +197,15 @@ export function install(): string {
 		throw new Error("Running the host at login needs macOS (launchd) or Linux with systemd. Use /portal host start instead.");
 	mkdirSync(dirname(path), { recursive: true });
 	mkdirSync(dirname(log), { recursive: true });
+	const { argv, bun } = launcher();
 	if (platform === "launchd") {
-		writeFileSync(path, plist(launcher(), hostEnv(), log));
+		writeFileSync(path, plist(argv, hostEnv(bun), log));
 		// A loaded agent is replaced.
 		cmd("launchctl", ["bootout", `gui/${uid()}/${LABEL}`]);
 		const r = cmd("launchctl", ["bootstrap", `gui/${uid()}`, path]);
 		if (r.code !== 0) throw new Error(`launchctl bootstrap failed (${r.code}): ${r.out}`);
 	} else {
-		writeFileSync(path, unit(launcher(), hostEnv(), log));
+		writeFileSync(path, unit(argv, hostEnv(bun), log));
 		cmd("systemctl", ["--user", "daemon-reload"]);
 		const r = cmd("systemctl", ["--user", "enable", "--now", UNIT]);
 		if (r.code !== 0) throw new Error(`systemctl --user enable failed (${r.code}): ${r.out}`);
@@ -215,8 +247,11 @@ export function start(): string {
 	const log = logPath();
 	mkdirSync(dirname(log), { recursive: true });
 	const fd = openSync(log, "a", 0o600);
-	const [program, ...args] = launcher();
-	const child = spawn(program, args, { detached: true, stdio: ["ignore", fd, fd], env: { ...process.env, ...hostEnv() } });
+	const { argv, bun } = launcher();
+	const [program, ...args] = argv;
+	const env = { ...process.env, ...hostEnv(bun) };
+	if (!bun) delete env.BUN_BE_BUN;
+	const child = spawn(program, args, { detached: true, stdio: ["ignore", fd, fd], env });
 	child.unref();
 	closeSync(fd);
 	return `a background process (log: ${log})`;

@@ -1,7 +1,8 @@
 /**
- * The host daemon: `BUN_BE_BUN=1 omp <plugin>/src/daemon.ts`, run by the
- * LaunchAgent or systemd unit `/portal host install` writes, or by
- * `/portal host start`. Logs go to stdout, never with a secret in them.
+ * The host daemon: `BUN_BE_BUN=1 omp <package>/src/daemon.ts`, or
+ * `node <package>/src/daemon.ts` (Node 22.19 or later) on a computer without
+ * omp, run by the LaunchAgent or systemd unit `/portal host install` writes,
+ * or by `/portal host start`. Logs go to stdout, never with a secret in them.
  *
  * Exit codes: 0 when it stopped on purpose (a signal, every relay refused the
  * room, the pairing removed), so the service manager leaves it stopped; 1 when
@@ -9,13 +10,13 @@
  * service manager tries again later.
  */
 import tls from "node:tls";
+import { AGENTS } from "./agents.ts";
 import { configPath, besideConfig } from "./config.ts";
 import { Host, type Level } from "./host.ts";
 import { claim, release } from "./instance.ts";
 import { spoolDir } from "./notices.ts";
-import { cliOmp } from "./omp.ts";
 import { credentialsDir, hasLocalCredentials, pushRelayUrl, shownRelay, tokensPath } from "./push.ts";
-import { createRunner } from "./runner.ts";
+import { createRunner, ompLaunch, piLaunch } from "./runner.ts";
 import { openHostSocket } from "./socket.ts";
 
 export const OVERLAY_FILE = "omp-portal-collab.yml";
@@ -24,9 +25,12 @@ function log(level: Level, text: string) {
 	process.stdout.write(`${new Date().toISOString()} [${level}] ${text}\n`);
 }
 
-// Trust the OS certificate store as well as Bun's bundled one, as the Elixir
-// host does: behind TLS inspection (e.g. Cloudflare WARP) only the OS knows the CA.
-tls.setDefaultCACertificates([...tls.getCACertificates("bundled"), ...tls.getCACertificates("system")]);
+// Trust the OS certificate store as well as the bundled one, as the Elixir
+// host does: behind TLS inspection (e.g. Cloudflare WARP) only the OS knows the
+// CA. A Node without this call reads NODE_USE_SYSTEM_CA, which the service sets.
+if (typeof tls.setDefaultCACertificates === "function") {
+	tls.setDefaultCACertificates([...tls.getCACertificates("bundled"), ...tls.getCACertificates("system")]);
+}
 
 const running = claim();
 if (running) {
@@ -35,9 +39,13 @@ if (running) {
 	process.exit(1);
 }
 
-const runner = createRunner({ overlay: besideConfig(OVERLAY_FILE), log, onExit: (sid, code) => host.exited(sid, code) });
+const runner = createRunner({
+	launches: { omp: ompLaunch(besideConfig(OVERLAY_FILE)), pi: piLaunch },
+	log,
+	onExit: (sid, code) => host.exited(sid, code),
+});
 const host: Host = new Host(
-	{ omp: cliOmp, runner, openSocket: openHostSocket, log },
+	{ agents: AGENTS, runner, openSocket: openHostSocket, log },
 	{ configPath: configPath(), tokensPath: tokensPath(configPath()), spool: spoolDir() },
 );
 
@@ -68,7 +76,7 @@ process.on("SIGHUP", () => shutdown("SIGHUP", 0));
 
 try {
 	const done = host.start();
-	log("info", `Portal host: serving ${host.config.name}'s omp sessions to its paired phones`);
+	log("info", `Portal host: serving ${host.config.name}'s omp and pi sessions to its paired phones`);
 	const stop = await done;
 	log("info", `Portal host: stopped: ${stop.reason}`);
 	shutdown(stop.reason, stop.failed ? 1 : 0);

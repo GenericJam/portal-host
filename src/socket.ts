@@ -6,6 +6,9 @@
  * 4004 and 4029 are final. 4009 (another host holds the room: maybe this
  * host's own earlier connection the relay hasn't dropped yet) is retried with
  * growing waits. A guest frame that doesn't open with the room key is dropped.
+ *
+ * Bun's WebSocket pings the relay every 25 s; Node's can't send pings, and
+ * answers the relay's own (every 10 s), which keep the room open as well.
  */
 import { decode, encode } from "./wire.ts";
 
@@ -25,9 +28,15 @@ export type SocketEvent =
 	| { type: "closed"; reason: string; retrying: boolean };
 
 export interface HostSocket {
-	send(frame: object): void;
+	/** Sends to guest `peer`, or to every guest (0). */
+	send(frame: object, peer?: number): void;
+	/** Frames sent but not yet on the wire (to hold back while the relay is slow). */
+	buffered(): number;
 	close(): void;
 }
+
+/** Bun's WebSocket can ping; the standard one can't. */
+type Pinging = WebSocket & { ping?: () => void };
 
 export type SocketFactory = (url: string, key: Uint8Array, onEvent: (e: SocketEvent) => void) => HostSocket;
 
@@ -49,7 +58,8 @@ export const openHostSocket: SocketFactory = (wsUrl, key, onEvent) => {
 			// While another host holds the room the relay accepts each try, then refuses: keep the backoff growing.
 			if (!retryMissing) attempt = 0;
 			clearInterval(ping);
-			ping = setInterval(() => socket.ping?.(), PING_EVERY);
+			const pinging: Pinging = socket;
+			ping = setInterval(() => pinging.ping?.(), PING_EVERY);
 			onEvent({ type: "open" });
 		};
 		socket.onmessage = event => {
@@ -96,8 +106,11 @@ export const openHostSocket: SocketFactory = (wsUrl, key, onEvent) => {
 
 	connect();
 	return {
-		send(frame) {
-			if (ws?.readyState === WebSocket.OPEN) ws.send(encode(frame, key));
+		send(frame, peer = 0) {
+			if (ws?.readyState === WebSocket.OPEN) ws.send(encode(frame, key, peer));
+		},
+		buffered() {
+			return ws?.bufferedAmount ?? 0;
 		},
 		close() {
 			stopped = true;

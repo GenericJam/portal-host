@@ -99,7 +99,7 @@
   ],
   "envelopes": [
     {
-      "bytes": "AAAAAHPana2aPxwq6-M5CvXNsklBKzGR8eawV7JcaL3HKHBkFXQiOnvjj2gCO3xBc88",
+      "bytes": "AAAAAOXUYcJswX83Q_27njx-rdsyIsYKpK2ZtY3dvWCND3vrex8ZiSS__0m-lbg6BTc",
       "frame": {
         "t": "list",
         "v": 1
@@ -108,7 +108,7 @@
       "peer": 0
     },
     {
-      "bytes": "AAAAB2MkkKr-pf5DDYdg0FkAeGe0cCN0yLJxty2vZ5lLhMvHuRfOISBCGgV5pJGLOcdFQOpQaOOxTO4lK4Q5zsf2-nLe",
+      "bytes": "AAAAB55ONkfUK5nK0m748uROG9P8H2jePNz6VgnOb3VpXBd54wIrwM9jjB9007L52pQcPfIeMJf5OFyKSrvxd_lJ0wZ-",
       "frame": {
         "sid": "0b6f5d1e",
         "t": "resume",
@@ -244,13 +244,17 @@
     "cases": [
       {
         "frame": {
-          "body": "{\"error\":null,\"name\":\"Studio\",\"new\":[{\"error\":null,\"starting\":true,\"sid\":\"33333333-2222-4333-8444-555566667777\",\"cwd\":\"/Users/me/code/relay\"}],\"at\":1796000000123,\"stopped\":[{\"error\":null,\"open\":false,\"starting\":true,\"sid\":\"11111111-2222-4333-8444-555566667777\",\"modified\":1795999940000,\"title\":\"Old work\",\"cwd\":\"/Users/me/code/old\"},{\"error\":\"Its folder /Users/me/code/held isn't on the Mac any more.\",\"open\":true,\"starting\":false,\"sid\":\"22222222-2222-4333-8444-555566667777\",\"modified\":1795999880000,\"title\":null,\"cwd\":\"/Users/me/code/held\"}],\"push\":[\"android\",\"ios\"],\"sessions\":[{\"busy\":false,\"id\":\"a1b2c3d4e5f60718\",\"input\":true,\"link\":\"Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ\",\"started\":1796000000000,\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"cwd\":\"/Users/me/code/relay\",\"model\":\"anthropic/claude-opus-5\",\"participants\":2},{\"busy\":true,\"id\":\"0f0e0d0c0b0a0908\",\"input\":false,\"link\":\"relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI\",\"started\":null,\"sid\":\"0b6f5d1e-1111-4222-8333-444455556666\",\"title\":null,\"cwd\":\"/tmp/x\",\"model\":null,\"participants\":0}],\"room\":\"Vectors_Room-0123456789\",\"notices\":[{\"id\":\"1796000000000-1\",\"at\":1796000000000,\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"body\":\"needs you\",\"kind\":\"input\"},{\"id\":\"1796000000001-2\",\"at\":1796000000001,\"sid\":null,\"title\":\"relay\",\"body\":\"Tests pass.\\nReady to ship.\",\"kind\":\"agent\"}],\"folders\":[{\"used\":1796000000000,\"path\":\"/Users/me/code/relay\"},{\"used\":1795999940000,\"path\":\"/Users/me/code/old\"}]}",
-          "sig": "PgaePVhdGqURnboI4AWty-K_kKzrIVsmt5l4aa_Uq5QeHnSE_UoeVr4S5BcNTeVMWYiVsdMv4Ef7gxTJ4-UjCA",
+          "body": "{\"error\":null,\"name\":\"Studio\",\"new\":[{\"error\":null,\"starting\":true,\"sid\":\"33333333-2222-4333-8444-555566667777\",\"cwd\":\"/Users/me/code/relay\",\"agent\":\"pi\"}],\"at\":1796000000123,\"stopped\":[{\"error\":null,\"open\":false,\"starting\":true,\"sid\":\"11111111-2222-4333-8444-555566667777\",\"title\":\"Old work\",\"modified\":1795999940000,\"cwd\":\"/Users/me/code/old\",\"agent\":\"omp\"},{\"error\":\"Its folder /Users/me/code/held isn't on the Mac any more.\",\"open\":true,\"starting\":false,\"sid\":\"22222222-2222-4333-8444-555566667777\",\"title\":null,\"modified\":1795999880000,\"cwd\":\"/Users/me/code/held\",\"agent\":\"pi\"}],\"push\":[\"android\",\"ios\"],\"sessions\":[{\"busy\":false,\"id\":\"a1b2c3d4e5f60718\",\"input\":true,\"link\":\"Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ\",\"started\":1796000000000,\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"cwd\":\"/Users/me/code/relay\",\"model\":\"anthropic/claude-opus-5\",\"participants\":2},{\"busy\":true,\"id\":\"0f0e0d0c0b0a0908\",\"input\":false,\"link\":\"relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI\",\"started\":null,\"sid\":\"0b6f5d1e-1111-4222-8333-444455556666\",\"title\":null,\"cwd\":\"/tmp/x\",\"model\":null,\"participants\":0,\"agent\":\"pi\"}],\"folders\":[{\"used\":1796000000000,\"path\":\"/Users/me/code/relay\"},{\"used\":1795999940000,\"path\":\"/Users/me/code/old\"}],\"notices\":[{\"id\":\"1796000000000-1\",\"at\":1796000000000,\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"body\":\"needs you\",\"kind\":\"input\"},{\"id\":\"1796000000001-2\",\"at\":1796000000001,\"sid\":null,\"title\":\"relay\",\"body\":\"Tests pass.\\nReady to ship.\",\"kind\":\"agent\"}],\"room\":\"Vectors_Room-0123456789\",\"agents\":[\"omp\",\"pi\"]}",
+          "sig": "NcOfeW16WXOzaOQ7u2m-Q_xjCNYY0xc88cPJtfBo2ovjIBGDWBkZiLDzMF7s6pYt97ZpIx5xe33H50P0EbjyBw",
           "t": "sessions",
           "v": 1
         },
         "name": "full",
         "parsed": {
+          "agents": [
+            "omp",
+            "pi"
+          ],
           "at": 1796000000123,
           "error": null,
           "folders": [
@@ -266,6 +270,7 @@
           "name": "Studio",
           "new": [
             {
+              "agent": "pi",
               "cwd": "/Users/me/code/relay",
               "error": null,
               "sid": "33333333-2222-4333-8444-555566667777",
@@ -296,6 +301,7 @@
           ],
           "sessions": [
             {
+              "agent": "omp",
               "busy": false,
               "cwd": "/Users/me/code/relay",
               "id": "a1b2c3d4e5f60718",
@@ -314,6 +320,7 @@
               "title": "Fix the relay"
             },
             {
+              "agent": "pi",
               "busy": true,
               "cwd": "/tmp/x",
               "id": "0f0e0d0c0b0a0908",
@@ -334,6 +341,7 @@
           ],
           "stopped": [
             {
+              "agent": "omp",
               "cwd": "/Users/me/code/old",
               "error": null,
               "modified": 1795999940000,
@@ -343,6 +351,7 @@
               "title": "Old work"
             },
             {
+              "agent": "pi",
               "cwd": "/Users/me/code/held",
               "error": "Its folder /Users/me/code/held isn't on the Mac any more.",
               "modified": 1795999880000,
@@ -356,13 +365,16 @@
       },
       {
         "frame": {
-          "body": "{\"error\":null,\"name\":\"Studio\",\"new\":[],\"at\":1796000000124,\"stopped\":[],\"push\":[],\"sessions\":[],\"room\":\"Vectors_Room-0123456789\",\"notices\":[],\"folders\":[]}",
-          "sig": "tS8Ov7IzMhSLre8SHaIIQ1sX6si9tdaZCltOaVQZNkaZN6pRTweYxbWUCqNGZB4MnXEvg5BldLhXy_4nmTmGCA",
+          "body": "{\"error\":null,\"name\":\"Studio\",\"new\":[],\"at\":1796000000124,\"stopped\":[],\"push\":[],\"sessions\":[],\"folders\":[],\"notices\":[],\"room\":\"Vectors_Room-0123456789\"}",
+          "sig": "ol1ciiTrJVQQRNzErVcNaZWohim1KUNc482w9-8JuWvi3lP7NW9cIPM6B1IUHvf4I_rZO4OOg2ScPevQXlr_Ag",
           "t": "sessions",
           "v": 1
         },
         "name": "empty",
         "parsed": {
+          "agents": [
+            "omp"
+          ],
           "at": 1796000000124,
           "error": null,
           "folders": [],
@@ -376,13 +388,16 @@
       },
       {
         "frame": {
-          "body": "{\"error\":\"omp isn't on the PATH.\",\"name\":\"Studio\",\"new\":[],\"at\":1796000000125,\"stopped\":[],\"push\":[],\"sessions\":[],\"room\":\"Vectors_Room-0123456789\",\"notices\":[],\"folders\":[]}",
-          "sig": "DMZyn-v4XXdni4VzKrxzWUnHdhuvvzHNOR0M_iNrAAvFjhGwJit813Cy0kx2VqZ924SFxMowo5xhoB9yLLpZCw",
+          "body": "{\"error\":\"omp isn't on the PATH.\",\"name\":\"Studio\",\"new\":[],\"at\":1796000000125,\"stopped\":[],\"push\":[],\"sessions\":[],\"folders\":[],\"notices\":[],\"room\":\"Vectors_Room-0123456789\"}",
+          "sig": "oMULQXmS8aguHsLoIDN0xpBPYWHXGEbDvlEeeK-5bgvCa45TwAG9ZMv9yQ0cQaLS6-rhoCZInFZ8EOTnJQqTAw",
           "t": "sessions",
           "v": 1
         },
         "name": "error",
         "parsed": {
+          "agents": [
+            "omp"
+          ],
           "at": 1796000000125,
           "error": "omp isn't on the PATH.",
           "folders": [],
@@ -396,6 +411,10 @@
       }
     ],
     "extra": {
+      "agents": [
+        "omp",
+        "pi"
+      ],
       "folders": [
         {
           "path": "/Users/me/code/relay",
@@ -408,6 +427,7 @@
       ],
       "new": [
         {
+          "agent": "pi",
           "cwd": "/Users/me/code/relay",
           "error": null,
           "sid": "33333333-2222-4333-8444-555566667777",
@@ -438,6 +458,7 @@
       ],
       "stopped": [
         {
+          "agent": "omp",
           "cwd": "/Users/me/code/old",
           "error": null,
           "modified": 1795999940000,
@@ -447,6 +468,7 @@
           "title": "Old work"
         },
         {
+          "agent": "pi",
           "cwd": "/Users/me/code/held",
           "error": "Its folder /Users/me/code/held isn't on the Mac any more.",
           "modified": 1795999880000,
@@ -477,6 +499,7 @@
         "startedAt": 1796000000000
       },
       {
+        "agent": "pi",
         "busy": true,
         "cwd": "/tmp/x",
         "generation": 1,
@@ -955,10 +978,119 @@
         },
         "list": false,
         "new": {
+          "agent": "omp",
           "cwd": "/Users/me/x",
           "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
           "text": ""
         },
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "agent": "pi",
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": {
+          "agent": "pi",
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "text": ""
+        },
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "agent": "omp",
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": {
+          "agent": "omp",
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "text": ""
+        },
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "agent": "PI",
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "agent": "-pi",
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "agent": null,
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "agent": 7,
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "agent": "aaaaaaaaaaaaaaaaa",
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
         "push": null,
         "resume": null
       },
@@ -1108,10 +1240,19 @@
         "v": 1
       },
       "new": {
+        "agent": "omp",
         "cwd": "/Users/me/code/relay",
         "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
         "t": "new",
         "text": "Fix the tests",
+        "v": 1
+      },
+      "new_pi": {
+        "agent": "pi",
+        "cwd": "/Users/me/code/relay",
+        "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+        "t": "new",
+        "text": "",
         "v": 1
       },
       "push_android": {

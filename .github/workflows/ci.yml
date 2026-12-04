@@ -20,4 +20,20 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun test
       - run: bunx tsc --noEmit
+      - run: bunx tsc --noEmit -p tsconfig.node.json
       - run: bunx prettier --check src test scripts
+      # pi runs the extension, and the host runs without omp, on Node: the oldest one supported loads every module.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+      - name: Node 22.19 loads the CLI, the host and both extensions
+        env:
+          PORTAL_OMP: /nonexistent/omp
+          PORTAL_PI: /nonexistent/pi
+          PORTAL_PUSH_RELAY: "off"
+        run: |
+          export HOME=$(mktemp -d)
+          node src/cli.ts status
+          node -e 'Promise.all(["./src/pi/extension.ts", "./src/extension.ts", "./src/host.ts"].map(m => import(m))).then(ms => { for (const m of ms.slice(0, 2)) if (typeof m.default !== "function") process.exit(1) })'
+          if node src/daemon.ts > daemon.log 2>&1; then exit 1; fi
+          grep -q "there is no pairing yet" daemon.log

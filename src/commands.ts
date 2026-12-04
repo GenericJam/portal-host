@@ -1,8 +1,10 @@
 /**
- * The `/portal` commands, shared by the omp extension and the command line
- * (`cli.ts`): each returns what to show. The pairing code and its QR are
+ * The `/portal` commands, shared by the omp and pi extensions and the command
+ * line (`cli.ts`): each returns what to show. The pairing code and its QR are
  * secrets: they are returned apart (`secret`), shown only on screen, never
  * logged or written to the session.
+ *
+ * `store` is omp's `collab.autoStart`: undefined on a computer without omp.
  */
 import { type AutoStartStore, type Ensured, WANTED, ensureAutoStart, rememberedValue, restoreAutoStart } from "./autostart.ts";
 import { type Config, type EnsureOptions, configPath, ensureConfig, loadConfig } from "./config.ts";
@@ -11,7 +13,7 @@ import { hostOf, linkRelay } from "./link.ts";
 import { runningHost } from "./instance.ts";
 import { pushPlatforms, pushRelayUrl, shownRelay, tokensPath, loadTokens } from "./push.ts";
 import { qrLines } from "./qr.ts";
-import { runJson } from "./proc.ts";
+import { piExecutable, runJson, sleep, which } from "./proc.ts";
 import * as Service from "./service.ts";
 import { existsSync } from "node:fs";
 
@@ -127,7 +129,7 @@ function hostLine(): string {
 		: `Host: not running${service}. Start it with /portal host start (or /portal host install).`;
 }
 
-export async function pair(opts: PairArgs, store: AutoStartStore): Promise<Output> {
+export async function pair(opts: PairArgs, store: AutoStartStore | undefined): Promise<Output> {
 	const before = loadConfig();
 	const ensured = ensureConfig(opts);
 	if (!ensured.ok) return { lines: [ensured.error === "missing" ? "No pairing." : ensured.error] };
@@ -150,9 +152,10 @@ export async function pair(opts: PairArgs, store: AutoStartStore): Promise<Outpu
 	lines.push(`Pair the phone with ${config.name}: scan the code in Portal with [pair] (or with the phone's camera).`);
 	lines.push(`Relay: ${relays(config)}`);
 	lines.push(`Check words: ${checkWords(config.link, config.publicKey).join(" · ")} (the phone shows them before it pairs).`);
-	lines.push("Keep the code secret: it gives full control of this computer's shared omp sessions.");
-	const auto = await ensureAutoStart(store, true);
-	lines.push(...autoStartLines(auto));
+	lines.push("Keep the code secret: it gives full control of this computer's shared omp and pi sessions.");
+	const auto = store ? await ensureAutoStart(store, true) : undefined;
+	if (auto) lines.push(...autoStartLines(auto));
+	if (piExecutable()) lines.push(PI_SHARES);
 	lines.push(
 		runningHost()
 			? "The host is running: it moves to a changed pairing within seconds."
@@ -161,12 +164,15 @@ export async function pair(opts: PairArgs, store: AutoStartStore): Promise<Outpu
 	return {
 		lines,
 		secret: { qr: qrLines(code), code: opts.text ? code : undefined },
-		autoStartChanged: auto.changed && auto.effective === WANTED,
+		autoStartChanged: auto !== undefined && auto.changed && auto.effective === WANTED,
 	};
 }
 
+const PI_SHARES =
+	"pi sessions share themselves with your phones while this computer is paired (Portal's pi extension: pi install git:github.com/GenericJam/portal-host).";
+
 async function rexRunning(): Promise<boolean> {
-	const rex = Bun.which(process.env.PORTAL_REX || "rex");
+	const rex = which(process.env.PORTAL_REX || "rex");
 	return rex ? (await runJson(rex, ["--autostart=false", "ls", "--json"], "rex ls", true)).ok : false;
 }
 
@@ -182,7 +188,7 @@ export function notifyBlocker(): string | undefined {
 		: "no phone registered for push notifications yet (open Portal on the phone)";
 }
 
-export async function status(store: AutoStartStore): Promise<Output> {
+export async function status(store: AutoStartStore | undefined): Promise<Output> {
 	const lines: string[] = [];
 	const loaded = loadConfig();
 	if (!loaded.ok) {
@@ -201,20 +207,23 @@ export async function status(store: AutoStartStore): Promise<Output> {
 			? `Push: through the push relay ${shownRelay(relay)}.`
 			: "Push: off (PORTAL_PUSH_RELAY=off): phones hear only while Portal is open.",
 	);
-	try {
-		const value = await store.get();
-		const previous = rememberedValue();
-		const restore = previous
-			? ` (Portal turned it on; /portal host uninstall --restore-autostart puts back ${previous.set ? previous.value : "the default"})`
-			: "";
-		lines.push(
-			value === WANTED
-				? `omp's collab.autoStart: control: new sessions share themselves${restore}.`
-				: `omp's collab.autoStart: ${value}: phones open a session only after /collab in it. /portal pair turns it on.`,
-		);
-	} catch (e) {
-		lines.push(`omp's collab.autoStart: can't tell (${(e as Error).message}).`);
-	}
+	if (!store) lines.push("omp: not installed here.");
+	else
+		try {
+			const value = await store.get();
+			const previous = rememberedValue();
+			const restore = previous
+				? ` (Portal turned it on; /portal host uninstall --restore-autostart puts back ${previous.set ? previous.value : "the default"})`
+				: "";
+			lines.push(
+				value === WANTED
+					? `omp's collab.autoStart: control: new sessions share themselves${restore}.`
+					: `omp's collab.autoStart: ${value}: phones open a session only after /collab in it. /portal pair turns it on.`,
+			);
+		} catch (e) {
+			lines.push(`omp's collab.autoStart: can't tell (${(e as Error).message}).`);
+		}
+	lines.push(piExecutable() ? PI_SHARES : "pi: not installed here.");
 	lines.push(
 		(await rexRunning())
 			? "Sessions a phone starts open in Rex."
@@ -227,7 +236,7 @@ export async function status(store: AutoStartStore): Promise<Output> {
 
 export async function hostCommand(
 	args: string[],
-	store: AutoStartStore,
+	store: AutoStartStore | undefined,
 	confirmRestore?: (previous: string) => Promise<boolean>,
 ): Promise<Output> {
 	const [action, ...rest] = args;
@@ -243,9 +252,9 @@ export async function hostCommand(
 			}
 			const log = Service.install();
 			lines.push(`Installed: the host runs now and at every login. Its log: ${log}`);
-			const auto = await ensureAutoStart(store, true);
-			lines.push(...autoStartLines(auto));
-			return { lines, autoStartChanged: auto.changed && auto.effective === WANTED };
+			const auto = store ? await ensureAutoStart(store, true) : undefined;
+			if (auto) lines.push(...autoStartLines(auto));
+			return { lines, autoStartChanged: auto !== undefined && auto.changed && auto.effective === WANTED };
 		}
 		case "uninstall": {
 			const flag = rest[0];
@@ -255,7 +264,7 @@ export async function hostCommand(
 			const loaded = Service.uninstall();
 			lines.push(`Uninstalled: the host doesn't run at login any more.${loaded ? " Stopped it." : ""}`);
 			const previous = rememberedValue();
-			if (previous) {
+			if (previous && store) {
 				const shown = previous.set ? String(previous.value) : "the default (off)";
 				const restore =
 					flag === "--restore-autostart" ? true : flag === "--keep-autostart" ? false : await (confirmRestore?.(shown) ?? false);
@@ -276,7 +285,7 @@ export async function hostCommand(
 			const running = runningHost();
 			if (running) return { lines: [hostLine()] };
 			const how = Service.start();
-			await Bun.sleep(1500);
+			await sleep(1500);
 			const now = runningHost();
 			lines.push(
 				now
@@ -296,7 +305,7 @@ export async function hostCommand(
 /** Routes `/portal <args>`. */
 export async function portal(
 	text: string,
-	store: AutoStartStore,
+	store: AutoStartStore | undefined,
 	confirmRestore?: (previous: string) => Promise<boolean>,
 ): Promise<Output> {
 	const [sub, ...args] = splitArgs(text);

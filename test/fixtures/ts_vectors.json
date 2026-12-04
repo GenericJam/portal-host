@@ -1,19 +1,19 @@
 {
   "pairing": {
-    "code": "portal://mac?l=relay.example.com%3A8443%2Fr%2FKnwrk_U4vGijGVQUmJkwQA.0t6SVsrisw-r2kG-pZ6v1RdcbA7jUnxQ517TIeAmArQ&n=Kevin%27s+Mac+%E2%9C%93+%26+%3D+%2B+%2F&p=31559CuI_HJo_VfOKRhajqN_Qn-pLmxNnJ-5eeDk2Rc&f=wss%3A%2F%2Fa.example&f=ws%3A%2F%2Flocalhost%3A4000&f=wss%3A%2F%2Fc.example%3A444",
-    "link": "relay.example.com:8443/r/Knwrk_U4vGijGVQUmJkwQA.0t6SVsrisw-r2kG-pZ6v1RdcbA7jUnxQ517TIeAmArQ",
+    "code": "portal://mac?l=relay.example.com%3A8443%2Fr%2FenFheZ8LCThifvXeplYQKw.Wtubad3RnxHQFUFvYiM83xIeTchTdzMiJMdoSgLPBYg&n=Kevin%27s+Mac+%E2%9C%93+%26+%3D+%2B+%2F&p=Pq71hA7g-RVT6bEe5rwQ0IQVnnHPCYUSvxp6olVTXNU&f=wss%3A%2F%2Fa.example&f=ws%3A%2F%2Flocalhost%3A4000&f=wss%3A%2F%2Fc.example%3A444",
+    "link": "relay.example.com:8443/r/enFheZ8LCThifvXeplYQKw.Wtubad3RnxHQFUFvYiM83xIeTchTdzMiJMdoSgLPBYg",
     "name": "Kevin's Mac ✓ & = + /",
-    "public": "31559CuI_HJo_VfOKRhajqN_Qn-pLmxNnJ-5eeDk2Rc",
+    "public": "Pq71hA7g-RVT6bEe5rwQ0IQVnnHPCYUSvxp6olVTXNU",
     "fallbacks": [
       "wss://a.example",
       "ws://localhost:4000",
       "wss://c.example:444"
     ],
     "check_words": [
-      "nut",
-      "language",
-      "cake",
-      "bullet"
+      "galaxy",
+      "tooth",
+      "calm",
+      "wise"
     ]
   },
   "envelopes": [
@@ -24,7 +24,7 @@
         "v": 1
       },
       "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
-      "bytes": "AAAAAPv0smUlYnGGlGjULSohmJDd7xNGBK1WBTN3QOEBhZNo_nOdWFQctqSZ3pMsCsk"
+      "bytes": "AAAAABIfqBxg9tbFH-7V-LYgyJ2p3Gvs4boqKcEiOlBGmORCL21AoyUBW70diXh9nSQ"
     },
     {
       "peer": 3,
@@ -34,17 +34,21 @@
         "sid": "0b6f5d1e-1111-4222-8333-444455556666"
       },
       "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
-      "bytes": "AAAAA7mKUztk1a2IlkczVOuOE7Nq6D04IEKmUjeEbVnIH7nYXhubWt8zGIiuAIW-XT01lJyX5_MkE13ZDiZ49v8j5JcV_AKVAj5QdSE6BKxZ-M9bfX8mHP_gUks79T7wFw"
+      "bytes": "AAAAA3saWlSFa1ynk0S3xnf5Sza1VsTfj0NuK7StKYKSsjkF-rLoGywYpffhVf-vI8HOjC0fKEubzruBG6RnD5PemYVZimHHmBADIHu74_-E9ZZL3BjYyugi9-a01ERlEg"
     }
   ],
   "listing": {
     "frame": {
       "t": "sessions",
       "v": 1,
-      "body": "{\"name\":\"Studio\",\"room\":\"Vectors_Room-0123456789\",\"at\":1796000000123,\"sessions\":[{\"id\":\"a1b2c3d4e5f60718\",\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"cwd\":\"/Users/me/code/relay\",\"model\":\"anthropic/claude-opus-5\",\"busy\":false,\"input\":true,\"participants\":2,\"started\":1796000000000,\"link\":\"Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ\"},{\"id\":\"0f0e0d0c0b0a0908\",\"sid\":\"0b6f5d1e-1111-4222-8333-444455556666\",\"title\":null,\"cwd\":\"/tmp/x\",\"model\":null,\"busy\":true,\"input\":false,\"participants\":0,\"started\":null,\"link\":\"relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI\"}],\"stopped\":[{\"sid\":\"11111111-2222-4333-8444-555566667777\",\"title\":\"Old work\",\"cwd\":\"/Users/me/code/old\",\"modified\":1795999940000,\"open\":false,\"starting\":true,\"error\":null},{\"sid\":\"22222222-2222-4333-8444-555566667777\",\"title\":null,\"cwd\":\"/Users/me/code/held\",\"modified\":1795999880000,\"open\":true,\"starting\":false,\"error\":\"Its folder /Users/me/code/held isn't on the Mac any more.\"}],\"folders\":[{\"path\":\"/Users/me/code/relay\",\"used\":1796000000000},{\"path\":\"/Users/me/code/old\",\"used\":1795999940000}],\"new\":[{\"sid\":\"33333333-2222-4333-8444-555566667777\",\"cwd\":\"/Users/me/code/relay\",\"starting\":true,\"error\":null}],\"push\":[\"android\",\"ios\"],\"notices\":[{\"id\":\"1796000000000-1\",\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"kind\":\"input\",\"title\":\"Fix the relay\",\"body\":\"needs you\",\"at\":1796000000000},{\"id\":\"1796000000001-2\",\"sid\":null,\"kind\":\"agent\",\"title\":\"relay\",\"body\":\"Tests pass.\\nReady to ship.\",\"at\":1796000000001}],\"error\":null}",
-      "sig": "2QswPyxaUzL0q7AsgjyRSNciQLpToUxXncMDCWQjZ1uVo0ny7qEL9-XxqFH3MMdAXyrdaxdrdckp68t4plmXDw"
+      "body": "{\"name\":\"Studio\",\"room\":\"Vectors_Room-0123456789\",\"at\":1796000000123,\"sessions\":[{\"id\":\"a1b2c3d4e5f60718\",\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"cwd\":\"/Users/me/code/relay\",\"model\":\"anthropic/claude-opus-5\",\"busy\":false,\"input\":true,\"participants\":2,\"started\":1796000000000,\"link\":\"Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ\"},{\"agent\":\"pi\",\"id\":\"0f0e0d0c0b0a0908\",\"sid\":\"0b6f5d1e-1111-4222-8333-444455556666\",\"title\":null,\"cwd\":\"/tmp/x\",\"model\":null,\"busy\":true,\"input\":false,\"participants\":0,\"started\":null,\"link\":\"relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI\"}],\"stopped\":[{\"sid\":\"11111111-2222-4333-8444-555566667777\",\"title\":\"Old work\",\"cwd\":\"/Users/me/code/old\",\"modified\":1795999940000,\"open\":false,\"starting\":true,\"error\":null,\"agent\":\"omp\"},{\"sid\":\"22222222-2222-4333-8444-555566667777\",\"title\":null,\"cwd\":\"/Users/me/code/held\",\"modified\":1795999880000,\"open\":true,\"starting\":false,\"error\":\"Its folder /Users/me/code/held isn't on the Mac any more.\",\"agent\":\"pi\"}],\"folders\":[{\"path\":\"/Users/me/code/relay\",\"used\":1796000000000},{\"path\":\"/Users/me/code/old\",\"used\":1795999940000}],\"new\":[{\"sid\":\"33333333-2222-4333-8444-555566667777\",\"cwd\":\"/Users/me/code/relay\",\"starting\":true,\"error\":null,\"agent\":\"pi\"}],\"push\":[\"android\",\"ios\"],\"notices\":[{\"id\":\"1796000000000-1\",\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"kind\":\"input\",\"title\":\"Fix the relay\",\"body\":\"needs you\",\"at\":1796000000000},{\"id\":\"1796000000001-2\",\"sid\":null,\"kind\":\"agent\",\"title\":\"relay\",\"body\":\"Tests pass.\\nReady to ship.\",\"at\":1796000000001}],\"agents\":[\"omp\",\"pi\"],\"error\":null}",
+      "sig": "iV0BDNDNQfkgLVj_JZFuh9adIYrvuaU1IRmbotYaS79mLJomkkbqQCY3ED8wR2O6Xy1uVJP6MgwEy4LSQCU0DA"
     },
     "parsed": {
+      "agents": [
+        "omp",
+        "pi"
+      ],
       "at": 1796000000123,
       "error": null,
       "folders": [
@@ -60,6 +64,7 @@
       "name": "Studio",
       "new": [
         {
+          "agent": "pi",
           "cwd": "/Users/me/code/relay",
           "error": null,
           "sid": "33333333-2222-4333-8444-555566667777",
@@ -90,6 +95,7 @@
       ],
       "sessions": [
         {
+          "agent": "omp",
           "busy": false,
           "cwd": "/Users/me/code/relay",
           "id": "a1b2c3d4e5f60718",
@@ -108,6 +114,7 @@
           "title": "Fix the relay"
         },
         {
+          "agent": "pi",
           "busy": true,
           "cwd": "/tmp/x",
           "id": "0f0e0d0c0b0a0908",
@@ -128,6 +135,7 @@
       ],
       "stopped": [
         {
+          "agent": "omp",
           "cwd": "/Users/me/code/old",
           "error": null,
           "modified": 1795999940000,
@@ -137,6 +145,7 @@
           "title": "Old work"
         },
         {
+          "agent": "pi",
           "cwd": "/Users/me/code/held",
           "error": "Its folder /Users/me/code/held isn't on the Mac any more.",
           "modified": 1795999880000,

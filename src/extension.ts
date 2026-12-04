@@ -12,7 +12,7 @@ import type { Context, ExtensionAPI } from "./omp-api.ts";
 import { qrWidth } from "./qr.ts";
 import { join } from "node:path";
 
-const CLI = join(import.meta.dir, "cli.ts");
+const CLI = join(import.meta.dirname, "cli.ts");
 
 /** omp's own settings when its registry can be reached (the change applies at once here), else `omp config`. */
 async function settingsStore(pi: ExtensionAPI): Promise<AutoStartStore> {

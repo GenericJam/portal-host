@@ -78,7 +78,7 @@ interface Vectors {
 		cases: Array<{ name: string; frame: Frame; parsed: Json }>;
 	};
 	requests: {
-		frames: Record<"list" | "resume" | "new" | "push_android" | "push_ios", Json>;
+		frames: Record<"list" | "resume" | "new" | "new_pi" | "push_android" | "push_ios", Json>;
 		checks: Array<{
 			frame: Json;
 			list: boolean;
@@ -213,7 +213,8 @@ describe("requests", () => {
 		const sid = String(f.resume.sid);
 		expect<Json>(listFrame()).toEqual(f.list);
 		expect<Json>(resumeFrame(sid)).toEqual(f.resume);
-		expect<Json>(newFrame(sid, String(f.new.cwd), String(f.new.text))).toEqual(f.new);
+		expect<Json>(newFrame(sid, String(f.new.cwd), String(f.new.text), String(f.new.agent))).toEqual(f.new);
+		expect<Json>(newFrame(sid, String(f.new_pi.cwd), String(f.new_pi.text), "pi")).toEqual(f.new_pi);
 		expect<Json>(pushFrame("android", String(f.push_android.token))).toEqual(f.push_android);
 		expect<Json>(pushFrame("ios", String(f.push_ios.token))).toEqual(f.push_ios);
 	});
