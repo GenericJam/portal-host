@@ -1,0 +1,203 @@
+{
+  "pairing": {
+    "code": "portal://mac?l=relay.example.com%3A8443%2Fr%2FKnwrk_U4vGijGVQUmJkwQA.0t6SVsrisw-r2kG-pZ6v1RdcbA7jUnxQ517TIeAmArQ&n=Kevin%27s+Mac+%E2%9C%93+%26+%3D+%2B+%2F&p=31559CuI_HJo_VfOKRhajqN_Qn-pLmxNnJ-5eeDk2Rc&f=wss%3A%2F%2Fa.example&f=ws%3A%2F%2Flocalhost%3A4000&f=wss%3A%2F%2Fc.example%3A444",
+    "link": "relay.example.com:8443/r/Knwrk_U4vGijGVQUmJkwQA.0t6SVsrisw-r2kG-pZ6v1RdcbA7jUnxQ517TIeAmArQ",
+    "name": "Kevin's Mac ✓ & = + /",
+    "public": "31559CuI_HJo_VfOKRhajqN_Qn-pLmxNnJ-5eeDk2Rc",
+    "fallbacks": [
+      "wss://a.example",
+      "ws://localhost:4000",
+      "wss://c.example:444"
+    ],
+    "check_words": [
+      "nut",
+      "language",
+      "cake",
+      "bullet"
+    ]
+  },
+  "envelopes": [
+    {
+      "peer": 0,
+      "frame": {
+        "t": "list",
+        "v": 1
+      },
+      "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "bytes": "AAAAAPv0smUlYnGGlGjULSohmJDd7xNGBK1WBTN3QOEBhZNo_nOdWFQctqSZ3pMsCsk"
+    },
+    {
+      "peer": 3,
+      "frame": {
+        "t": "resume",
+        "v": 1,
+        "sid": "0b6f5d1e-1111-4222-8333-444455556666"
+      },
+      "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "bytes": "AAAAA7mKUztk1a2IlkczVOuOE7Nq6D04IEKmUjeEbVnIH7nYXhubWt8zGIiuAIW-XT01lJyX5_MkE13ZDiZ49v8j5JcV_AKVAj5QdSE6BKxZ-M9bfX8mHP_gUks79T7wFw"
+    }
+  ],
+  "listing": {
+    "frame": {
+      "t": "sessions",
+      "v": 1,
+      "body": "{\"name\":\"Studio\",\"room\":\"Vectors_Room-0123456789\",\"at\":1796000000123,\"sessions\":[{\"id\":\"a1b2c3d4e5f60718\",\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"cwd\":\"/Users/me/code/relay\",\"model\":\"anthropic/claude-opus-5\",\"busy\":false,\"input\":true,\"participants\":2,\"started\":1796000000000,\"link\":\"Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ\"},{\"id\":\"0f0e0d0c0b0a0908\",\"sid\":\"0b6f5d1e-1111-4222-8333-444455556666\",\"title\":null,\"cwd\":\"/tmp/x\",\"model\":null,\"busy\":true,\"input\":false,\"participants\":0,\"started\":null,\"link\":\"relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI\"}],\"stopped\":[{\"sid\":\"11111111-2222-4333-8444-555566667777\",\"title\":\"Old work\",\"cwd\":\"/Users/me/code/old\",\"modified\":1795999940000,\"open\":false,\"starting\":true,\"error\":null},{\"sid\":\"22222222-2222-4333-8444-555566667777\",\"title\":null,\"cwd\":\"/Users/me/code/held\",\"modified\":1795999880000,\"open\":true,\"starting\":false,\"error\":\"Its folder /Users/me/code/held isn't on the Mac any more.\"}],\"folders\":[{\"path\":\"/Users/me/code/relay\",\"used\":1796000000000},{\"path\":\"/Users/me/code/old\",\"used\":1795999940000}],\"new\":[{\"sid\":\"33333333-2222-4333-8444-555566667777\",\"cwd\":\"/Users/me/code/relay\",\"starting\":true,\"error\":null}],\"push\":[\"android\",\"ios\"],\"notices\":[{\"id\":\"1796000000000-1\",\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"kind\":\"input\",\"title\":\"Fix the relay\",\"body\":\"needs you\",\"at\":1796000000000},{\"id\":\"1796000000001-2\",\"sid\":null,\"kind\":\"agent\",\"title\":\"relay\",\"body\":\"Tests pass.\\nReady to ship.\",\"at\":1796000000001}],\"error\":null}",
+      "sig": "2QswPyxaUzL0q7AsgjyRSNciQLpToUxXncMDCWQjZ1uVo0ny7qEL9-XxqFH3MMdAXyrdaxdrdckp68t4plmXDw"
+    },
+    "parsed": {
+      "at": 1796000000123,
+      "error": null,
+      "folders": [
+        {
+          "path": "/Users/me/code/relay",
+          "used": 1796000000000
+        },
+        {
+          "path": "/Users/me/code/old",
+          "used": 1795999940000
+        }
+      ],
+      "name": "Studio",
+      "new": [
+        {
+          "cwd": "/Users/me/code/relay",
+          "error": null,
+          "sid": "33333333-2222-4333-8444-555566667777",
+          "starting": true
+        }
+      ],
+      "notices": [
+        {
+          "at": 1796000000000,
+          "body": "needs you",
+          "id": "1796000000000-1",
+          "kind": "input",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "title": "Fix the relay"
+        },
+        {
+          "at": 1796000000001,
+          "body": "Tests pass.\nReady to ship.",
+          "id": "1796000000001-2",
+          "kind": "agent",
+          "sid": null,
+          "title": "relay"
+        }
+      ],
+      "push": [
+        "android",
+        "ios"
+      ],
+      "sessions": [
+        {
+          "busy": false,
+          "cwd": "/Users/me/code/relay",
+          "id": "a1b2c3d4e5f60718",
+          "input": true,
+          "link": {
+            "format": "Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ",
+            "key": "6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcw",
+            "room_id": "Vectors_Room-0123456789-s1",
+            "write_token": "CQkJCQkJCQkJCQkJCQkJCQ",
+            "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789-s1"
+          },
+          "model": "anthropic/claude-opus-5",
+          "participants": 2,
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "started": 1796000000000,
+          "title": "Fix the relay"
+        },
+        {
+          "busy": true,
+          "cwd": "/tmp/x",
+          "id": "0f0e0d0c0b0a0908",
+          "input": false,
+          "link": {
+            "format": "relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI",
+            "key": "rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6Q",
+            "room_id": "Vectors_Room-0123456789-s2",
+            "write_token": "CAgICAgICAgICAgICAgICA",
+            "ws_url": "wss://relay.example.com/r/Vectors_Room-0123456789-s2"
+          },
+          "model": null,
+          "participants": 0,
+          "sid": "0b6f5d1e-1111-4222-8333-444455556666",
+          "started": null,
+          "title": null
+        }
+      ],
+      "stopped": [
+        {
+          "cwd": "/Users/me/code/old",
+          "error": null,
+          "modified": 1795999940000,
+          "open": false,
+          "sid": "11111111-2222-4333-8444-555566667777",
+          "starting": true,
+          "title": "Old work"
+        },
+        {
+          "cwd": "/Users/me/code/held",
+          "error": "Its folder /Users/me/code/held isn't on the Mac any more.",
+          "modified": 1795999880000,
+          "open": true,
+          "sid": "22222222-2222-4333-8444-555566667777",
+          "starting": false,
+          "title": null
+        }
+      ]
+    }
+  },
+  "config": {
+    "text": "{\"v\":2,\"link\":\"Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw\",\"name\":\"Studio\",\"secret\":\"sNFNyuklkjr60wLWMGdjhVPaiLanVsd1U_gIav_7mRE\",\"fallbacks\":[\"wss://fallback.example.com\"]}\n",
+    "expected": {
+      "fallbacks": [
+        "wss://fallback.example.com"
+      ],
+      "link": {
+        "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+      },
+      "name": "Studio",
+      "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY",
+      "text": "{\"name\":\"Studio\",\"link\":\"Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw\",\"v\":2,\"secret\":\"sNFNyuklkjr60wLWMGdjhVPaiLanVsd1U_gIav_7mRE\",\"fallbacks\":[\"wss://fallback.example.com\"]}"
+    }
+  },
+  "tokens": {
+    "text": "{\"v\":1,\"rooms\":{\"Vectors_Room-0123456789\":[{\"platform\":\"ios\",\"token\":\"apns-fake-2\",\"seen\":2000},{\"platform\":\"android\",\"token\":\"fcm-fake-1\",\"seen\":1000}],\"Other_Room-0123\":[{\"platform\":\"ios\",\"token\":\"apns-fake-3\",\"seen\":3000}]}}\n",
+    "expected": {
+      "Other_Room-0123": [
+        {
+          "platform": "ios",
+          "seen": 3000,
+          "token": "apns-fake-3"
+        }
+      ],
+      "Vectors_Room-0123456789": [
+        {
+          "platform": "ios",
+          "seen": 2000,
+          "token": "apns-fake-2"
+        },
+        {
+          "platform": "android",
+          "seen": 1000,
+          "token": "fcm-fake-1"
+        }
+      ]
+    }
+  },
+  "spool": {
+    "text": "{\"v\":1,\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"cwd\":\"/Users/me/code/relay\",\"title\":\"CI ‮ run\",\"message\":\"Tests pass.\\nReady to ship.\",\"at\":1796000000000}",
+    "expected": {
+      "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+      "cwd": "/Users/me/code/relay",
+      "title": "CI  run",
+      "message": "Tests pass.\nReady to ship.",
+      "at": 1796000000000
+    }
+  }
+}

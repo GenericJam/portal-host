@@ -1,0 +1,1239 @@
+{
+  "check_words": [
+    {
+      "key": "SPmoKJST0U3xFs9pEWYyZgxWhLlVruXC8NQc8oIypgg",
+      "public": "GS7NVCGzo1dfYnxwa4lk-iEYB3sXOpUhY2HFEozMmFI",
+      "room": "room-0-abcdef",
+      "words": [
+        "vacuum",
+        "neither",
+        "side",
+        "cannon"
+      ]
+    },
+    {
+      "key": "jz2wHHnrduE5gYWFgp4KInQCgoyQ7iTKDirvIH92-1E",
+      "public": "VEyuhTzjm-GYv8Q11-cerZIUomUawNl0y5PBPrM9fuk",
+      "room": "room-1-abcdef",
+      "words": [
+        "cupboard",
+        "test",
+        "cruel",
+        "ivory"
+      ]
+    },
+    {
+      "key": "ilXzGBSCHjQsDN4gveR59BQoahHzJuBas5ebe7Dx1Ss",
+      "public": "85xEqL7ZSTsuNssNC7S0JygymOiXvdP5fIlmIQgnIfI",
+      "room": "room-2-abcdef",
+      "words": [
+        "tip",
+        "master",
+        "senior",
+        "nerve"
+      ]
+    },
+    {
+      "key": "NNPKUizKqGqn70bqxRoWHibtguSFidpaNxsBo6aD0zQ",
+      "public": "0MlB1UJH0C4BSYgNgmjXoQA9yWnLpDcdyvXBAjOYDds",
+      "room": "room-3-abcdef",
+      "words": [
+        "idea",
+        "wing",
+        "genre",
+        "mass"
+      ]
+    },
+    {
+      "key": "Agva4pU0PomDWiB5TmGnod_NkRL2NsPWethsAVVLUx4",
+      "public": "2w0gDiGbNdkxHmUyMcH0j01msL--IshfDSgBQRzn2sE",
+      "room": "room-4-abcdef",
+      "words": [
+        "hotel",
+        "amateur",
+        "theme",
+        "trim"
+      ]
+    },
+    {
+      "key": "CWaNhdMJN4SyXkSppc-tdwPzuVQb4mijTRn1YYzHNHo",
+      "public": "jSkZlKxYgpopLNdxcde1RzA_P6Es63yCUzSsUTJw5tU",
+      "room": "room-5-abcdef",
+      "words": [
+        "man",
+        "dish",
+        "business",
+        "health"
+      ]
+    }
+  ],
+  "config": [
+    {
+      "fallbacks": [
+        "wss://fallback.example.com"
+      ],
+      "link": {
+        "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+      },
+      "name": "Studio",
+      "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY",
+      "text": "{\"name\":\"Studio\",\"link\":\"Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw\",\"v\":2,\"secret\":\"sNFNyuklkjr60wLWMGdjhVPaiLanVsd1U_gIav_7mRE\",\"fallbacks\":[\"wss://fallback.example.com\"]}"
+    },
+    {
+      "fallbacks": [],
+      "link": {
+        "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+      },
+      "name": "Old Mac",
+      "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY",
+      "text": "{\"name\":\"Old Mac\",\"link\":\"Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw\",\"v\":1,\"secret\":\"sNFNyuklkjr60wLWMGdjhVPaiLanVsd1U_gIav_7mRE\"}"
+    }
+  ],
+  "envelopes": [
+    {
+      "bytes": "AAAAAHPana2aPxwq6-M5CvXNsklBKzGR8eawV7JcaL3HKHBkFXQiOnvjj2gCO3xBc88",
+      "frame": {
+        "t": "list",
+        "v": 1
+      },
+      "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "peer": 0
+    },
+    {
+      "bytes": "AAAAB2MkkKr-pf5DDYdg0FkAeGe0cCN0yLJxty2vZ5lLhMvHuRfOISBCGgV5pJGLOcdFQOpQaOOxTO4lK4Q5zsf2-nLe",
+      "frame": {
+        "sid": "0b6f5d1e",
+        "t": "resume",
+        "v": 1
+      },
+      "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "peer": 7
+    }
+  ],
+  "keys": {
+    "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY",
+    "seed": "sNFNyuklkjr60wLWMGdjhVPaiLanVsd1U_gIav_7mRE"
+  },
+  "links": [
+    {
+      "input": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "Vectors_Room-0123456789#-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMwHBwcHBwcHBwcHBwcHBwcH",
+      "ok": {
+        "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMwHBwcHBwcHBwcHBwcHBwcH",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": "BwcHBwcHBwcHBwcHBwcHBw",
+        "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://relay.example.com/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "relay.example.com:8443/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "relay.example.com:8443/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://relay.example.com:8443/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "https://relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://relay.example.com/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "wss://relay.example.com:443/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMwHBwcHBwcHBwcHBwcHBwcH",
+      "ok": {
+        "format": "relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMwHBwcHBwcHBwcHBwcHBwcH",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": "BwcHBwcHBwcHBwcHBwcHBw",
+        "ws_url": "wss://relay.example.com/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "ws://localhost:47811/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "ws://localhost:47811/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "ws://localhost:47811/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "https://my.omp.sh/#relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://relay.example.com/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "input": "https://relay.example.com/r/Vectors_Room-0123456789%23-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "ok": {
+        "format": "relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+        "room_id": "Vectors_Room-0123456789",
+        "write_token": null,
+        "ws_url": "wss://relay.example.com/r/Vectors_Room-0123456789"
+      }
+    },
+    {
+      "error": "A collab link must be wss:// (plain ws:// only for localhost).",
+      "input": "ws://relay.example.com/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw"
+    },
+    {
+      "error": "That collab link is missing its key.",
+      "input": "wss://relay.example.com/r/Vectors_Room-0123456789"
+    },
+    {
+      "error": "That collab link's key is damaged: copy or scan it again.",
+      "input": "wss://relay.example.com/r/Vectors_Room-0123456789.AAAA"
+    },
+    {
+      "error": "That collab link has no /r/<room> part.",
+      "input": "nonsense"
+    }
+  ],
+  "listings": {
+    "cases": [
+      {
+        "frame": {
+          "body": "{\"error\":null,\"name\":\"Studio\",\"new\":[{\"error\":null,\"starting\":true,\"sid\":\"33333333-2222-4333-8444-555566667777\",\"cwd\":\"/Users/me/code/relay\"}],\"at\":1796000000123,\"stopped\":[{\"error\":null,\"open\":false,\"starting\":true,\"sid\":\"11111111-2222-4333-8444-555566667777\",\"modified\":1795999940000,\"title\":\"Old work\",\"cwd\":\"/Users/me/code/old\"},{\"error\":\"Its folder /Users/me/code/held isn't on the Mac any more.\",\"open\":true,\"starting\":false,\"sid\":\"22222222-2222-4333-8444-555566667777\",\"modified\":1795999880000,\"title\":null,\"cwd\":\"/Users/me/code/held\"}],\"push\":[\"android\",\"ios\"],\"sessions\":[{\"busy\":false,\"id\":\"a1b2c3d4e5f60718\",\"input\":true,\"link\":\"Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ\",\"started\":1796000000000,\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"cwd\":\"/Users/me/code/relay\",\"model\":\"anthropic/claude-opus-5\",\"participants\":2},{\"busy\":true,\"id\":\"0f0e0d0c0b0a0908\",\"input\":false,\"link\":\"relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI\",\"started\":null,\"sid\":\"0b6f5d1e-1111-4222-8333-444455556666\",\"title\":null,\"cwd\":\"/tmp/x\",\"model\":null,\"participants\":0}],\"room\":\"Vectors_Room-0123456789\",\"notices\":[{\"id\":\"1796000000000-1\",\"at\":1796000000000,\"sid\":\"01a18de2-53c8-72f6-ab5a-bc6ec2b558cb\",\"title\":\"Fix the relay\",\"body\":\"needs you\",\"kind\":\"input\"},{\"id\":\"1796000000001-2\",\"at\":1796000000001,\"sid\":null,\"title\":\"relay\",\"body\":\"Tests pass.\\nReady to ship.\",\"kind\":\"agent\"}],\"folders\":[{\"used\":1796000000000,\"path\":\"/Users/me/code/relay\"},{\"used\":1795999940000,\"path\":\"/Users/me/code/old\"}]}",
+          "sig": "PgaePVhdGqURnboI4AWty-K_kKzrIVsmt5l4aa_Uq5QeHnSE_UoeVr4S5BcNTeVMWYiVsdMv4Ef7gxTJ4-UjCA",
+          "t": "sessions",
+          "v": 1
+        },
+        "name": "full",
+        "parsed": {
+          "at": 1796000000123,
+          "error": null,
+          "folders": [
+            {
+              "path": "/Users/me/code/relay",
+              "used": 1796000000000
+            },
+            {
+              "path": "/Users/me/code/old",
+              "used": 1795999940000
+            }
+          ],
+          "name": "Studio",
+          "new": [
+            {
+              "cwd": "/Users/me/code/relay",
+              "error": null,
+              "sid": "33333333-2222-4333-8444-555566667777",
+              "starting": true
+            }
+          ],
+          "notices": [
+            {
+              "at": 1796000000000,
+              "body": "needs you",
+              "id": "1796000000000-1",
+              "kind": "input",
+              "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+              "title": "Fix the relay"
+            },
+            {
+              "at": 1796000000001,
+              "body": "Tests pass.\nReady to ship.",
+              "id": "1796000000001-2",
+              "kind": "agent",
+              "sid": null,
+              "title": "relay"
+            }
+          ],
+          "push": [
+            "android",
+            "ios"
+          ],
+          "sessions": [
+            {
+              "busy": false,
+              "cwd": "/Users/me/code/relay",
+              "id": "a1b2c3d4e5f60718",
+              "input": true,
+              "link": {
+                "format": "Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ",
+                "key": "6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcw",
+                "room_id": "Vectors_Room-0123456789-s1",
+                "write_token": "CQkJCQkJCQkJCQkJCQkJCQ",
+                "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789-s1"
+              },
+              "model": "anthropic/claude-opus-5",
+              "participants": 2,
+              "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+              "started": 1796000000000,
+              "title": "Fix the relay"
+            },
+            {
+              "busy": true,
+              "cwd": "/tmp/x",
+              "id": "0f0e0d0c0b0a0908",
+              "input": false,
+              "link": {
+                "format": "relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI",
+                "key": "rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6Q",
+                "room_id": "Vectors_Room-0123456789-s2",
+                "write_token": "CAgICAgICAgICAgICAgICA",
+                "ws_url": "wss://relay.example.com/r/Vectors_Room-0123456789-s2"
+              },
+              "model": null,
+              "participants": 0,
+              "sid": "0b6f5d1e-1111-4222-8333-444455556666",
+              "started": null,
+              "title": null
+            }
+          ],
+          "stopped": [
+            {
+              "cwd": "/Users/me/code/old",
+              "error": null,
+              "modified": 1795999940000,
+              "open": false,
+              "sid": "11111111-2222-4333-8444-555566667777",
+              "starting": true,
+              "title": "Old work"
+            },
+            {
+              "cwd": "/Users/me/code/held",
+              "error": "Its folder /Users/me/code/held isn't on the Mac any more.",
+              "modified": 1795999880000,
+              "open": true,
+              "sid": "22222222-2222-4333-8444-555566667777",
+              "starting": false,
+              "title": null
+            }
+          ]
+        }
+      },
+      {
+        "frame": {
+          "body": "{\"error\":null,\"name\":\"Studio\",\"new\":[],\"at\":1796000000124,\"stopped\":[],\"push\":[],\"sessions\":[],\"room\":\"Vectors_Room-0123456789\",\"notices\":[],\"folders\":[]}",
+          "sig": "tS8Ov7IzMhSLre8SHaIIQ1sX6si9tdaZCltOaVQZNkaZN6pRTweYxbWUCqNGZB4MnXEvg5BldLhXy_4nmTmGCA",
+          "t": "sessions",
+          "v": 1
+        },
+        "name": "empty",
+        "parsed": {
+          "at": 1796000000124,
+          "error": null,
+          "folders": [],
+          "name": "Studio",
+          "new": [],
+          "notices": [],
+          "push": [],
+          "sessions": [],
+          "stopped": []
+        }
+      },
+      {
+        "frame": {
+          "body": "{\"error\":\"omp isn't on the PATH.\",\"name\":\"Studio\",\"new\":[],\"at\":1796000000125,\"stopped\":[],\"push\":[],\"sessions\":[],\"room\":\"Vectors_Room-0123456789\",\"notices\":[],\"folders\":[]}",
+          "sig": "DMZyn-v4XXdni4VzKrxzWUnHdhuvvzHNOR0M_iNrAAvFjhGwJit813Cy0kx2VqZ924SFxMowo5xhoB9yLLpZCw",
+          "t": "sessions",
+          "v": 1
+        },
+        "name": "error",
+        "parsed": {
+          "at": 1796000000125,
+          "error": "omp isn't on the PATH.",
+          "folders": [],
+          "name": "Studio",
+          "new": [],
+          "notices": [],
+          "push": [],
+          "sessions": [],
+          "stopped": []
+        }
+      }
+    ],
+    "extra": {
+      "folders": [
+        {
+          "path": "/Users/me/code/relay",
+          "used": 1796000000000
+        },
+        {
+          "path": "/Users/me/code/old",
+          "used": 1795999940000
+        }
+      ],
+      "new": [
+        {
+          "cwd": "/Users/me/code/relay",
+          "error": null,
+          "sid": "33333333-2222-4333-8444-555566667777",
+          "starting": true
+        }
+      ],
+      "notices": [
+        {
+          "at": 1796000000000,
+          "body": "needs you",
+          "id": "1796000000000-1",
+          "kind": "input",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "title": "Fix the relay"
+        },
+        {
+          "at": 1796000000001,
+          "body": "Tests pass.\nReady to ship.",
+          "id": "1796000000001-2",
+          "kind": "agent",
+          "sid": null,
+          "title": "relay"
+        }
+      ],
+      "push": [
+        "android",
+        "ios"
+      ],
+      "stopped": [
+        {
+          "cwd": "/Users/me/code/old",
+          "error": null,
+          "modified": 1795999940000,
+          "open": false,
+          "sid": "11111111-2222-4333-8444-555566667777",
+          "starting": true,
+          "title": "Old work"
+        },
+        {
+          "cwd": "/Users/me/code/held",
+          "error": "Its folder /Users/me/code/held isn't on the Mac any more.",
+          "modified": 1795999880000,
+          "open": true,
+          "sid": "22222222-2222-4333-8444-555566667777",
+          "starting": false,
+          "title": null
+        }
+      ]
+    },
+    "hosts": [
+      {
+        "access": "control",
+        "busy": false,
+        "cwd": "/Users/me/code/relay",
+        "generation": 2,
+        "inputRequired": true,
+        "instanceId": "a1b2c3d4e5f60718",
+        "model": {
+          "id": "claude-opus-5",
+          "provider": "anthropic"
+        },
+        "participants": 2,
+        "pid": 4242,
+        "relayConnected": true,
+        "sessionId": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+        "sessionName": "Fix the relay",
+        "startedAt": 1796000000000
+      },
+      {
+        "busy": true,
+        "cwd": "/tmp/x",
+        "generation": 1,
+        "inputRequired": null,
+        "instanceId": "0f0e0d0c0b0a0908",
+        "model": null,
+        "participants": 0,
+        "sessionId": "0b6f5d1e-1111-4222-8333-444455556666",
+        "sessionName": null,
+        "startedAt": null
+      }
+    ],
+    "links": [
+      "Vectors_Room-0123456789-s1.6LwWPILu4YczKIx9SsY22zpt6wE-8tN7aDIr4g7cRcwJCQkJCQkJCQkJCQkJCQkJ",
+      "relay.example.com/r/Vectors_Room-0123456789-s2.rTKIRqoYsyozWBY3RRHKwQY8cEuMV5meUdqfkIKQp6QICAgICAgICAgICAgICAgI"
+    ],
+    "mac": {
+      "name": "Studio",
+      "room": "Vectors_Room-0123456789"
+    }
+  },
+  "notices": {
+    "bodies": {
+      "done": "finished",
+      "input": "needs you"
+    },
+    "clean": [
+      {
+        "max": 100,
+        "out": "plain",
+        "text": "  plain  "
+      },
+      {
+        "max": 100,
+        "out": "line\nonetabbell",
+        "text": "line\none\r\ttab\u0007bell"
+      },
+      {
+        "max": 100,
+        "out": "evil",
+        "text": "‮evil​"
+      },
+      {
+        "max": 5,
+        "out": "long…",
+        "text": "long text here"
+      },
+      {
+        "max": 2,
+        "out": "👍🏽…",
+        "text": "👍🏽👍🏽👍🏽"
+      }
+    ],
+    "titles": [
+      {
+        "cwd": "/x/y",
+        "name": "Name",
+        "out": "Name"
+      },
+      {
+        "cwd": "/x/y",
+        "name": "  ",
+        "out": "y"
+      },
+      {
+        "cwd": "/x/y/",
+        "name": null,
+        "out": "y"
+      },
+      {
+        "cwd": null,
+        "name": null,
+        "out": "omp"
+      },
+      {
+        "cwd": "/",
+        "name": null,
+        "out": "omp"
+      }
+    ],
+    "transitions": {
+      "before": {
+        "a-1": {
+          "busy": true,
+          "input": false
+        },
+        "a-2": {
+          "busy": true,
+          "input": false
+        },
+        "a-3": {
+          "busy": true,
+          "input": true
+        },
+        "a-9": {
+          "busy": true,
+          "input": false
+        }
+      },
+      "events": [
+        [
+          "done",
+          "a-1"
+        ],
+        [
+          "input",
+          "a-2"
+        ]
+      ],
+      "hosts": [
+        {
+          "busy": false,
+          "inputRequired": false,
+          "sessionId": "a-1",
+          "sessionName": "One"
+        },
+        {
+          "busy": true,
+          "cwd": "/x/two",
+          "inputRequired": true,
+          "sessionId": "a-2"
+        },
+        {
+          "busy": false,
+          "inputRequired": true,
+          "sessionId": "a-3"
+        },
+        {
+          "busy": true,
+          "inputRequired": false,
+          "sessionId": "a-4"
+        }
+      ],
+      "states": {
+        "a-1": {
+          "busy": false,
+          "input": false
+        },
+        "a-2": {
+          "busy": true,
+          "input": true
+        },
+        "a-3": {
+          "busy": false,
+          "input": true
+        },
+        "a-4": {
+          "busy": true,
+          "input": false
+        }
+      }
+    }
+  },
+  "pairings": [
+    {
+      "check_words": [
+        "dove",
+        "people",
+        "mix",
+        "chaos"
+      ],
+      "code": "portal://mac?l=Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw&n=Studio&p=2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY",
+      "decoded": {
+        "fallbacks": [],
+        "link": {
+          "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "room_id": "Vectors_Room-0123456789",
+          "write_token": null,
+          "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+        },
+        "name": "Studio",
+        "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+      },
+      "fallbacks": [],
+      "link": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "name": "Studio",
+      "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+    },
+    {
+      "check_words": [
+        "dove",
+        "people",
+        "mix",
+        "chaos"
+      ],
+      "code": "portal://mac?l=Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw&n=Kevin%27s+MacBook+Pro+%282%29&p=2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY&f=wss%3A%2F%2Ffallback.example.com&f=ws%3A%2F%2Flocalhost%3A4000",
+      "decoded": {
+        "fallbacks": [
+          "wss://fallback.example.com",
+          "ws://localhost:4000"
+        ],
+        "link": {
+          "format": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "room_id": "Vectors_Room-0123456789",
+          "write_token": null,
+          "ws_url": "wss://my.omp.sh/r/Vectors_Room-0123456789"
+        },
+        "name": "Kevin's MacBook Pro (2)",
+        "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+      },
+      "fallbacks": [
+        "wss://fallback.example.com",
+        "ws://localhost:4000"
+      ],
+      "link": "Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "name": "Kevin's MacBook Pro (2)",
+      "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+    },
+    {
+      "check_words": [
+        "dove",
+        "people",
+        "mix",
+        "chaos"
+      ],
+      "code": "portal://mac?l=relay.example.com%3A8443%2Fr%2FVectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw&n=%C3%9Cn%C3%AFcode+%E2%9C%93+%26+%3D+%2B+%2F+%3F&p=2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY&f=wss%3A%2F%2Fa.example&f=wss%3A%2F%2Fb.example%3A444&f=wss%3A%2F%2Fc.example",
+      "decoded": {
+        "fallbacks": [
+          "wss://a.example",
+          "wss://b.example:444",
+          "wss://c.example"
+        ],
+        "link": {
+          "format": "relay.example.com:8443/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "room_id": "Vectors_Room-0123456789",
+          "write_token": null,
+          "ws_url": "wss://relay.example.com:8443/r/Vectors_Room-0123456789"
+        },
+        "name": "Ünïcode ✓ & = + / ?",
+        "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+      },
+      "fallbacks": [
+        "wss://a.example",
+        "wss://b.example:444",
+        "wss://c.example"
+      ],
+      "link": "relay.example.com:8443/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "name": "Ünïcode ✓ & = + / ?",
+      "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+    },
+    {
+      "check_words": [
+        "dove",
+        "people",
+        "mix",
+        "chaos"
+      ],
+      "code": "portal://mac?l=ws%3A%2F%2Flocalhost%3A47811%2Fr%2FVectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw&n=Local&p=2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY",
+      "decoded": {
+        "fallbacks": [],
+        "link": {
+          "format": "ws://localhost:47811/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+          "room_id": "Vectors_Room-0123456789",
+          "write_token": null,
+          "ws_url": "ws://localhost:47811/r/Vectors_Room-0123456789"
+        },
+        "name": "Local",
+        "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+      },
+      "fallbacks": [],
+      "link": "ws://localhost:47811/r/Vectors_Room-0123456789.-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+      "name": "Local",
+      "public": "2mf97ubO-JOoNp4IedqY1XaN5JzASJwf5KA8PSqvuVY"
+    }
+  ],
+  "relay_requests": [
+    {
+      "payload": {
+        "body": "finished · Studio",
+        "data": {
+          "kind": "done",
+          "machine": "Vectors_Room-0123456789",
+          "notice": "1-1",
+          "sid": "01a18de2"
+        },
+        "title": "Fix the relay"
+      },
+      "platform": "android",
+      "request": {
+        "body": "finished · Studio",
+        "data": {
+          "kind": "done",
+          "machine": "Vectors_Room-0123456789",
+          "notice": "1-1",
+          "sid": "01a18de2"
+        },
+        "platform": "android",
+        "title": "Fix the relay",
+        "token": "fake-token-0",
+        "v": 1
+      },
+      "token": "fake-token-0"
+    },
+    {
+      "payload": {
+        "body": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "data": {
+          "extra": "dropped",
+          "kind": "agent",
+          "machine": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+          "notice": "2-2",
+          "sid": ""
+        },
+        "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      },
+      "platform": "ios",
+      "request": {
+        "body": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé…",
+        "data": {
+          "kind": "agent",
+          "machine": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…",
+          "notice": "2-2",
+          "sid": ""
+        },
+        "platform": "ios",
+        "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT…",
+        "token": "fake-token-1",
+        "v": 1
+      },
+      "token": "fake-token-1"
+    },
+    {
+      "payload": {
+        "body": "\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001",
+        "data": {
+          "kind": "agent",
+          "machine": "Vectors_Room-0123456789",
+          "notice": "3-3",
+          "sid": ""
+        },
+        "title": "quotes"
+      },
+      "platform": "android",
+      "request": {
+        "body": "\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"\\\u0001\"…",
+        "data": {
+          "kind": "agent",
+          "machine": "Vectors_Room-0123456789",
+          "notice": "3-3",
+          "sid": ""
+        },
+        "platform": "android",
+        "title": "quotes",
+        "token": "fake-token-2",
+        "v": 1
+      },
+      "token": "fake-token-2"
+    }
+  ],
+  "relay_urls": [
+    {
+      "input": "wss://relay.example.com",
+      "ok": "wss://relay.example.com"
+    },
+    {
+      "input": "https://relay.example.com/",
+      "ok": "wss://relay.example.com"
+    },
+    {
+      "input": " wss://relay.example.com:8443 ",
+      "ok": "wss://relay.example.com:8443"
+    },
+    {
+      "input": "wss://relay.example.com:443",
+      "ok": "wss://relay.example.com"
+    },
+    {
+      "input": "ws://localhost:4000",
+      "ok": "ws://localhost:4000"
+    },
+    {
+      "error": "A relay must be wss:// (plain ws:// only for localhost): \"ws://relay.example.com\".",
+      "input": "ws://relay.example.com"
+    },
+    {
+      "error": "A relay is wss://host or wss://host:port, not \"wss://relay.example.com/r/room\".",
+      "input": "wss://relay.example.com/r/room"
+    },
+    {
+      "error": "A relay is wss://host or wss://host:port, not \"wss://user@relay.example.com\".",
+      "input": "wss://user@relay.example.com"
+    },
+    {
+      "error": "A relay is wss://host or wss://host:port, not \"relay.example.com\".",
+      "input": "relay.example.com"
+    }
+  ],
+  "requests": {
+    "checks": [
+      {
+        "frame": {
+          "t": "list",
+          "v": 1
+        },
+        "list": true,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "t": "list",
+          "v": 2
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "resume",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb"
+      },
+      {
+        "frame": {
+          "sid": "-01a18de2-53c8",
+          "t": "resume",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "sid": "01A18DE2-53C8",
+          "t": "resume",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "sid": "01a1",
+          "t": "resume",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "sid": 42,
+          "t": "resume",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "cwd": "/Users/me/x",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": {
+          "cwd": "/Users/me/x",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "text": ""
+        },
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "cwd": "relative/x",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "cwd": "/a\nb",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "nul\u0000",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "cwd": "/a",
+          "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+          "t": "new",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "platform": "android",
+          "t": "push",
+          "token": "abc:DEF-123_x",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": {
+          "platform": "android",
+          "token": "abc:DEF-123_x"
+        },
+        "resume": null
+      },
+      {
+        "frame": {
+          "platform": "ios",
+          "t": "push",
+          "token": "has space",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "platform": "web",
+          "t": "push",
+          "token": "abc",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "platform": "ios",
+          "t": "push",
+          "token": "",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "platform": "ios",
+          "t": "push",
+          "token": "é",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      },
+      {
+        "frame": {
+          "platform": "ios",
+          "t": "push",
+          "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "v": 1
+        },
+        "list": false,
+        "new": null,
+        "push": null,
+        "resume": null
+      }
+    ],
+    "frames": {
+      "list": {
+        "t": "list",
+        "v": 1
+      },
+      "new": {
+        "cwd": "/Users/me/code/relay",
+        "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+        "t": "new",
+        "text": "Fix the tests",
+        "v": 1
+      },
+      "push_android": {
+        "platform": "android",
+        "t": "push",
+        "token": "fcm-token:APA91b-fake",
+        "v": 1
+      },
+      "push_ios": {
+        "platform": "ios",
+        "t": "push",
+        "token": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+        "v": 1
+      },
+      "resume": {
+        "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb",
+        "t": "resume",
+        "v": 1
+      }
+    },
+    "sids": [
+      {
+        "ok": true,
+        "sid": "01a18de2-53c8-72f6-ab5a-bc6ec2b558cb"
+      },
+      {
+        "ok": true,
+        "sid": "0b6f5d1e"
+      },
+      {
+        "ok": false,
+        "sid": "0b6f5d1"
+      },
+      {
+        "ok": false,
+        "sid": "-0b6f5d1e"
+      },
+      {
+        "ok": false,
+        "sid": "0B6F5D1E"
+      },
+      {
+        "ok": false,
+        "sid": "0b6f5d1e x"
+      },
+      {
+        "ok": true,
+        "sid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "ok": false,
+        "sid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ]
+  },
+  "seal": {
+    "iv": "AQIDAQIDAQIDAQID",
+    "key": "-s9PFnRv5zdnFbvzpo_uj4TyHQTDhhzWPLKtEDCAYMw",
+    "plaintext": "{\"v\":1,\"t\":\"list\"}",
+    "sealed": "AQIDAQIDAQIDAQIDIHAOjv73eDcGKOL8iuIo7kM-eVE2PmwjAuDeLLPAMrdsXA"
+  },
+  "tokens": {
+    "loaded": {
+      "Other_Room-0123": [
+        {
+          "platform": "ios",
+          "seen": 3000,
+          "token": "apns-fake-3"
+        }
+      ],
+      "Vectors_Room-0123456789": [
+        {
+          "platform": "ios",
+          "seen": 2000,
+          "token": "apns-fake-2"
+        },
+        {
+          "platform": "android",
+          "seen": 1000,
+          "token": "fcm-fake-1"
+        }
+      ]
+    },
+    "text": "{\"v\":1,\"rooms\":{\"Other_Room-0123\":[{\"token\":\"apns-fake-3\",\"seen\":3000,\"platform\":\"ios\"}],\"Vectors_Room-0123456789\":[{\"token\":\"apns-fake-2\",\"seen\":2000,\"platform\":\"ios\"},{\"token\":\"fcm-fake-1\",\"seen\":1000,\"platform\":\"android\"}]}}\n"
+  },
+  "truncate": [
+    {
+      "max": 10,
+      "out": "short",
+      "text": "short"
+    },
+    {
+      "max": 11,
+      "out": "exactly ten",
+      "text": "exactly ten"
+    },
+    {
+      "max": 10,
+      "out": "this is…",
+      "text": "this is longer than ten"
+    },
+    {
+      "max": 6,
+      "out": "é…",
+      "text": "ééééé"
+    },
+    {
+      "max": 7,
+      "out": "éé…",
+      "text": "ééééé"
+    },
+    {
+      "max": 8,
+      "out": "a😀…",
+      "text": "a😀😀😀"
+    },
+    {
+      "max": 10,
+      "out": "日本…",
+      "text": "日本語のテキスト"
+    }
+  ],
+  "words": "priv/words/bip39_english.txt"
+}
+
