@@ -102,6 +102,15 @@ the note won't go out, instead of losing it.
   lives in `~/.config/portal/mac_host.json`, readable by you only. If it leaks, run `/portal pair --new`.
 - The host's log never holds the pairing code, room keys, session links or push tokens.
 
+## Update
+
+```sh
+omp plugin upgrade omp-portal
+```
+
+Then restart omp and run `/portal host install` to restart the host on the new code. Sessions the phone started in the
+background end with the old host; resume them from the phone.
+
 ## Uninstall
 
 ```

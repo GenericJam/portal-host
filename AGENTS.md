@@ -45,3 +45,5 @@ point a test at the real `~/.config/portal`, `~/.omp` or the push relay.
 - omp's extension API is declared in `src/omp-api.ts` (the parts used): the plugin doesn't depend on omp's package.
 - Users install with `omp plugin install github:GenericJam/omp-portal`: keep `package.json#omp.extensions`, and keep
   runtime dependencies to a minimum (one today: `qrcode-generator`).
+- Shipping a change to users: bump `version` in `package.json` with it. `omp plugin upgrade omp-portal` compares
+  versions, so a new commit under the same version reaches nobody ("up to date").
