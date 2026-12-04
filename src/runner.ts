@@ -113,14 +113,26 @@ async function shellEnv(): Promise<Record<string, string>> {
 			timeout: 15_000,
 		});
 		const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
+		const entries = out.split("\0");
+		// Whatever the shell's startup files printed sticks to the first entry: keep its last line only.
+		entries[0] = entries[0].slice(entries[0].lastIndexOf("\n") + 1);
 		const env: Record<string, string> = {};
-		for (const entry of out.split("\0")) {
+		for (const entry of entries) {
 			const eq = entry.indexOf("=");
 			if (eq > 0) env[entry.slice(0, eq)] = entry.slice(eq + 1);
 		}
 		if (code === 0 && env.PATH) return env;
 	} catch {}
 	return childEnv();
+}
+
+const SHELL_ENV_MS = 5 * 60_000;
+let cachedEnv: { at: number; env: Promise<Record<string, string>> } | undefined;
+
+/** `shellEnv`, asked at most every 5 minutes: a slow shell startup doesn't hold up every start. */
+function cachedShellEnv(): Promise<Record<string, string>> {
+	if (!cachedEnv || performance.now() - cachedEnv.at > SHELL_ENV_MS) cachedEnv = { at: performance.now(), env: shellEnv() };
+	return cachedEnv.env;
 }
 
 function defaultSpawn(argv: string[], cwd: string, env: Record<string, string>): Subprocess {
@@ -136,7 +148,7 @@ export function createRunner(deps: RunnerDeps): Runner {
 	const headless = new Map<string, Subprocess>();
 	const findRex = deps.rexCommand ?? rexCommand;
 	const spawn = deps.spawnHeadless ?? defaultSpawn;
-	const loginEnv = deps.loginEnv ?? shellEnv;
+	const loginEnv = deps.loginEnv ?? cachedShellEnv;
 
 	async function inRex(cmd: string, sessions: unknown, req: StartRequest, args: string[]): Promise<Result<Where>> {
 		if (!Array.isArray(sessions)) return { ok: false, error: "rex ls said something unexpected." };

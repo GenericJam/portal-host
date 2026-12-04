@@ -15,7 +15,7 @@ fields, the phone's frames (`list`, `resume`, `new`, `push`), notices, the push 
 
 The shared test vectors prove it:
 
-- `test/fixtures/vectors.json` is made by the Elixir code (portal repo, branch `omp-plugin-vectors`:
+- `test/fixtures/vectors.json` is made by the Elixir code (portal repo:
   `MIX_ENV=test mix run test/fixtures/omp_plugin/generate.exs`). Copy it here unchanged; `test/vectors.test.ts`
   checks this code against it. Never edit it by hand or let a formatter touch it (`.prettierignore`).
 - `test/fixtures/ts_vectors.json` is made here (`BUN_BE_BUN=1 omp scripts/gen-ts-vectors.ts`) and copied to the

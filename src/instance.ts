@@ -90,10 +90,11 @@ export function claim(): Running {
 			return undefined;
 		} catch (e) {
 			if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+			const stale = readFileSync(path, "utf8");
 			const running = ourHost();
 			if (running && running.pid !== process.pid) return running;
-			// Stale: its process is gone, or is something else now.
-			rmSync(path, { force: true });
+			// Stale: its process is gone, or is something else now. Removed only if no other host replaced it meanwhile.
+			if (readFileSync(path, "utf8") === stale) rmSync(path, { force: true });
 		}
 	}
 	throw new Error(`Can't take ${path}: another host keeps making it.`);
