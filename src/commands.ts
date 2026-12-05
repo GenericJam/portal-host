@@ -250,7 +250,7 @@ export async function hostCommand(
 					`The Elixir host's LaunchAgent is installed too (${Service.ELIXIR_PLIST}): remove it with mix portal.host --uninstall, or both serve the room in turn.`,
 				);
 			}
-			const log = Service.install();
+			const log = await Service.install();
 			lines.push(`Installed: the host runs now and at every login. Its log: ${log}`);
 			const auto = store ? await ensureAutoStart(store, true) : undefined;
 			if (auto) lines.push(...autoStartLines(auto));
@@ -284,7 +284,7 @@ export async function hostCommand(
 			if (!loadConfig().ok) return { lines: ["This computer isn't paired yet: run /portal pair first."] };
 			const running = runningHost();
 			if (running) return { lines: [hostLine()] };
-			const how = Service.start();
+			const how = await Service.start();
 			await sleep(1500);
 			const now = runningHost();
 			lines.push(

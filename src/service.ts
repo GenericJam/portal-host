@@ -12,7 +12,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { configPath } from "./config.ts";
 import { DAEMON, runningHost } from "./instance.ts";
-import { ompExecutable, which } from "./proc.ts";
+import { ompExecutable, sleep, which } from "./proc.ts";
 
 export const LABEL = "com.genericjam.omp-portal";
 export const UNIT = "omp-portal-host.service";
@@ -210,37 +210,45 @@ const uid = () => String(process.getuid?.() ?? cmd("id", ["-u"]).out);
 export type Run = (command: string, args: string[]) => { code: number; out: string };
 
 const BOOTOUT_WAIT_MS = 10_000;
+const RETRY_WAIT_MS = 3000;
 const POLL_MS = 100;
-/** launchctl's "Input/output error": a job of that label is still being torn down. */
+/**
+ * launchctl's "Input/output error": among other causes, a job of that label
+ * still being torn down, one still loaded, a disabled one, or a bad plist.
+ */
 const EIO = 5;
-
-function sleepSync(ms: number) {
-	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-}
 
 /**
  * Loads the LaunchAgent at `path` as `gui/<uid>`, replacing a loaded one:
- * boots it out, waits (at most 10 s) until launchd no longer knows the label,
- * then bootstraps; a bootstrap refused with error 5 (the old job still going
- * away) is tried once more after the wait. Throws a sentence when it can't.
+ * boots it out, waits (at most 10 s, without blocking: the agent's UI and
+ * sockets go on) until launchd no longer knows the label, then bootstraps; a
+ * bootstrap refused with error 5 waits again (at most 3 s) and is tried once
+ * more. Throws a sentence that says what to do when it can't.
  */
-export function bootstrapAgent(path: string, user: string, run: Run = cmd, sleep: (ms: number) => void = sleepSync): void {
+export async function bootstrapAgent(
+	path: string,
+	user: string,
+	run: Run = cmd,
+	wait: (ms: number) => Promise<void> = sleep,
+): Promise<void> {
 	const job = `gui/${user}/${LABEL}`;
-	const gone = () => {
-		for (let waited = 0; run("launchctl", ["print", job]).code === 0; waited += POLL_MS) {
-			if (waited >= BOOTOUT_WAIT_MS) return;
-			sleep(POLL_MS);
-		}
+	const gone = async (most: number) => {
+		for (let waited = 0; run("launchctl", ["print", job]).code === 0 && waited < most; waited += POLL_MS) await wait(POLL_MS);
 	};
 	run("launchctl", ["bootout", job]);
-	gone();
+	await gone(BOOTOUT_WAIT_MS);
 	let r = run("launchctl", ["bootstrap", `gui/${user}`, path]);
 	if (r.code === EIO) {
-		gone();
-		sleep(1000);
+		await gone(RETRY_WAIT_MS);
+		await wait(1000);
 		r = run("launchctl", ["bootstrap", `gui/${user}`, path]);
 	}
-	if (r.code !== 0) throw new Error(`launchctl bootstrap failed (${r.code}): ${r.out}`);
+	if (r.code === 0) return;
+	const how =
+		r.code === EIO
+			? ` The old host (${job}) may still be loaded, or the service disabled: run launchctl bootout ${job} (or launchctl enable ${job}), then install again.`
+			: "";
+	throw new Error(`launchctl bootstrap failed (${r.code}): ${r.out.trim()}.${how}`);
 }
 
 export function installed(): boolean {
@@ -249,7 +257,7 @@ export function installed(): boolean {
 }
 
 /** Writes and loads the service. Throws a sentence when it can't. */
-export function install(): string {
+export async function install(): Promise<string> {
 	const platform = servicePlatform();
 	const path = servicePath(platform);
 	const log = logPath();
@@ -261,7 +269,7 @@ export function install(): string {
 	if (platform === "launchd") {
 		writeFileSync(path, plist(argv, hostEnv(bun), log));
 		// A loaded agent is replaced.
-		bootstrapAgent(path, uid());
+		await bootstrapAgent(path, uid());
 	} else {
 		writeFileSync(path, unit(argv, hostEnv(bun), log));
 		cmd("systemctl", ["--user", "daemon-reload"]);
@@ -287,7 +295,7 @@ export function uninstall(): boolean {
 }
 
 /** Starts the host: through the service when installed, else as a background process logging to `logPath()`. */
-export function start(): string {
+export async function start(): Promise<string> {
 	if (installed()) {
 		const r =
 			servicePlatform() === "launchd"
@@ -295,7 +303,7 @@ export function start(): string {
 				: cmd("systemctl", ["--user", "start", UNIT]);
 		if (r.code !== 0 && servicePlatform() === "launchd") {
 			// Not loaded (a bootout by hand): load it, which runs it.
-			bootstrapAgent(servicePath()!, uid());
+			await bootstrapAgent(servicePath()!, uid());
 		} else if (r.code !== 0) {
 			throw new Error(`systemctl --user start failed (${r.code}): ${r.out}`);
 		}

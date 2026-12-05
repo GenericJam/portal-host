@@ -176,19 +176,24 @@ describe("loading the LaunchAgent", () => {
 			if (args[0] === "bootstrap") return { code: bootstraps.shift() ?? 0, out: "Input/output error" };
 			return { code: 0, out: "" };
 		};
-		return { calls, run, sleep: (ms: number) => (slept += ms), slept: () => slept };
+		const wait = async (ms: number) => {
+			slept += ms;
+		};
+		return { calls, run, wait, slept: () => slept };
 	}
 
-	test("waits until the old job is gone, and tries a bootstrap refused with error 5 once more", () => {
+	test("waits until the old job is gone, and tries a bootstrap refused with error 5 once more", async () => {
 		const l = launchctl(2, [5, 0]);
-		bootstrapAgent("/a.plist", "501", l.run, l.sleep);
+		await bootstrapAgent("/a.plist", "501", l.run, l.wait);
 		expect(l.calls).toEqual(["bootout", "print", "print", "print", "bootstrap", "print", "bootstrap"]);
 	});
 
-	test("the wait is bounded; a second refusal is an error", () => {
+	test("the waits are bounded; a second refusal is an error that says what to do", async () => {
 		const l = launchctl(Number.POSITIVE_INFINITY, [5, 5]);
-		expect(() => bootstrapAgent("/a.plist", "501", l.run, l.sleep)).toThrow("launchctl bootstrap failed (5): Input/output error");
+		const failed = bootstrapAgent("/a.plist", "501", l.run, l.wait);
+		await expect(failed).rejects.toThrow("launchctl bootstrap failed (5): Input/output error.");
+		await expect(failed).rejects.toThrow("launchctl bootout gui/501/");
 		expect(l.calls.filter(c => c === "bootstrap")).toHaveLength(2);
-		expect(l.slept()).toBeLessThanOrEqual(2 * 10_000 + 1000);
+		expect(l.slept()).toBeLessThanOrEqual(10_000 + 3000 + 1000);
 	});
 });
