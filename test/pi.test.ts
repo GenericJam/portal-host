@@ -82,6 +82,11 @@ describe("pi entries as omp's", () => {
 		const update = capEvent({ type: "message_update", message: { role: "assistant", content: [{ type: "text", text: big }] } });
 		expect(update).toMatchObject({ type: "message_update", message: { role: "assistant" } });
 		expect(JSON.stringify(update).length).toBeLessThan(10_000);
+		const notice = capEvent({ type: "notice", level: "info", message: big });
+		expect(notice).toMatchObject({ type: "notice", level: "info" });
+		expect(JSON.stringify(notice).length).toBeLessThan(20_000);
+		const result = entry(e("r", { message: { role: "toolResult", toolCallId: "t", content: [], details: { diff: "x" } } }));
+		expect(result?.message).toEqual({ role: "toolResult", toolCallId: "t", content: [] });
 	});
 
 	test("pi's compaction events are omp's auto_compaction ones", () => {

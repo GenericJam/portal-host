@@ -22,6 +22,7 @@ export const MAX_ITEM = 1_500_000;
 /** A snapshot chunk's size, as omp's host makes them. */
 export const CHUNK_BYTES = 512 * 1024;
 const MAX_BASH_OUTPUT = 4000;
+const MAX_NOTICE = 10_000;
 
 const ROLES: Record<string, true> = { user: true, assistant: true, toolResult: true };
 const PASSED: Record<string, true> = {
@@ -42,11 +43,14 @@ function tooBig(what: string): Array<{ type: "text"; text: string }> {
 	return [{ type: "text", text: `(${what} is too big to show here)` }];
 }
 
-/** A message for the wire: user, assistant and tool results only. */
+/** A message for the wire: user, assistant and tool results only; a tool result without its `details` (the guest reads none). */
 export function wireMessage(message: unknown): Json | undefined {
 	if (!message || typeof message !== "object") return undefined;
 	const m = message as Json;
-	return typeof m.role === "string" && Object.hasOwn(ROLES, m.role) ? m : undefined;
+	if (typeof m.role !== "string" || !Object.hasOwn(ROLES, m.role)) return undefined;
+	if (m.role !== "toolResult" || !("details" in m)) return m;
+	const { details: _details, ...rest } = m;
+	return rest;
 }
 
 /** The entry omp's guest renders for a pi entry, or undefined for one it wouldn't show. */
@@ -124,6 +128,7 @@ export function chunks(items: Json[]): Json[][] {
  */
 export function capEvent(event: Json): Json {
 	if (size(event) <= MAX_ITEM) return event;
+	if (typeof event.message === "string") return { ...event, message: `${event.message.slice(0, MAX_NOTICE)}…` };
 	if (event.message && typeof event.message === "object") {
 		return { ...event, message: { ...(event.message as Json), content: tooBig("this message") } };
 	}
