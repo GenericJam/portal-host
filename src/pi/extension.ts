@@ -92,6 +92,22 @@ export function createPiExtension(deps: PiExtensionDeps = {}) {
 
 		const paired = deps.paired ?? (() => loadConfig().ok);
 		let share: Share | undefined;
+		// A share being started, so a second start waits for it; `ended` once the session shut down.
+		let starting: Promise<void> | undefined;
+		let ended = false;
+
+		const ensureShared = (ctx: Context): Promise<void> => {
+			if (share || ended || !paired()) return Promise.resolve();
+			starting ??= startSharing(pi, ctx, deps.relay)
+				.then(started => {
+					if (ended) started.stop("the session ended");
+					else share = started;
+				})
+				.finally(() => {
+					starting = undefined;
+				});
+			return starting;
+		};
 
 		pi.registerEntryRenderer?.(ENTRY, entry => {
 			const lines = (entry.data as { lines?: unknown } | undefined)?.lines;
@@ -125,7 +141,7 @@ export function createPiExtension(deps: PiExtensionDeps = {}) {
 						out.lines.filter(l => l.startsWith("Check words")),
 					);
 				// Paired just now: this session shares itself from now on.
-				if (!share && paired()) share = await startSharing(pi, ctx, deps.relay);
+				await ensureShared(ctx);
 			},
 		});
 
@@ -150,15 +166,16 @@ export function createPiExtension(deps: PiExtensionDeps = {}) {
 
 		pi.on("session_start", async (_event, ctx) => {
 			// A one-shot run (`pi -p`, `--mode json`) ends before a phone could join.
-			if (share || !paired() || ctx.mode === "print" || ctx.mode === "json") return;
+			if (ctx.mode === "print" || ctx.mode === "json") return;
 			try {
-				share = await startSharing(pi, ctx, deps.relay);
+				await ensureShared(ctx);
 			} catch (e) {
 				ctx.ui.notify(`Portal: couldn't share this session with your phone: ${(e as Error).message}`, "warning");
 			}
 		});
 
 		pi.on("session_shutdown", async event => {
+			ended = true;
 			share?.stop(event.reason === "quit" ? "the session ended" : "the session was replaced");
 			share = undefined;
 			if (global[ACTIVE] === import.meta.url) delete global[ACTIVE];
