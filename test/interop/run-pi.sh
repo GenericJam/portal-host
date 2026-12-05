@@ -16,7 +16,7 @@
 # The phone resumes a saved pi session (the host starts pi headless, in a
 # pseudo-terminal), joins it, checks the snapshot, prompts, runs a slash
 # command (an extension's; pi's own /model is refused), aborts a run (a slash
-# command sent while it streamed runs after), answers a confirm, then starts a
+# command sent while it streamed is dropped with it), answers a confirm, then starts a
 # new pi session.
 set -eu
 

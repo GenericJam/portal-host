@@ -188,7 +188,7 @@ export function createPiExtension(deps: PiExtensionDeps = {}) {
 				if (share) handle(share, event as Json, ctx);
 			});
 		on("agent_start", (s, _e, ctx) => s.running(true, ctx));
-		on("agent_settled", (s, _e, ctx) => s.running(false, ctx));
+		on("agent_settled", (s, e, ctx) => s.running(false, ctx, e.aborted === true));
 		for (const name of ["message_start", "message_update", "message_end"] as const) {
 			on(name, (s, e, ctx) => {
 				s.ctx = ctx;
@@ -233,7 +233,8 @@ async function loadTypeBox(): Promise<TypeBox> {
 interface Share {
 	host: CollabHost;
 	ctx: Context;
-	running(on: boolean, ctx: Context): void;
+	/** A run started, or settled (`aborted`: stopped). */
+	running(on: boolean, ctx: Context, aborted?: boolean): void;
 	prompting(delta: 1 | -1): void;
 	stop(reason: string): void;
 }
@@ -329,9 +330,9 @@ async function startSharing(pi: ExtensionAPI, first: Context, relay: string | un
 		set ctx(next) {
 			ctx = next;
 		},
-		running(on, next) {
+		running(on, next, aborted = false) {
 			ctx = next;
-			if (!on) guestPrompts.settled();
+			if (!on) guestPrompts.settled(aborted);
 			if (on === busy) return;
 			busy = on;
 			host.event({ type: on ? "agent_start" : "agent_end" });

@@ -7,7 +7,7 @@
 # session, then Portal.Collab.Session joins it as it joins an omp session:
 # the snapshot renders, a prompt comes back answered, a slash command runs
 # (and pi's own is refused), a run is aborted (a slash command sent while it
-# streamed runs after), a confirm the session asks is answered from the phone. Last, a new pi
+# streamed is dropped with it), a confirm the session asks is answered from the phone. Last, a new pi
 # session started from the phone shows up shared. Exits 1 at the first failure.
 
 {:ok, _} = Application.ensure_all_started([:crypto, :ssl, :websockex])
@@ -162,13 +162,14 @@ PiInterop.until(
     shown = PiInterop.shown(snap)
 
     snap.status == :idle and shown =~ "aborted" and
-      shown =~ "/portal-test-cmd runs when pi's current run ends." and shown =~ "Echo: Command said later"
+      shown =~ "/portal-test-cmd runs when pi's current run ends." and
+      shown =~ "/portal-test-cmd didn't run: the run it waited for was stopped."
   end,
-  "the run aborted, then the slash command sent while it streamed run",
+  "the run aborted, and the slash command sent while it streamed dropped",
   30_000
 )
 
-PiInterop.ok("abort stops the run; a slash command sent while it streamed waits for it, then runs")
+PiInterop.ok("abort stops the run; a slash command sent while it streamed waited, and is dropped with it")
 
 :ok = Session.prompt(session, "ask me")
 
@@ -187,6 +188,9 @@ PiInterop.until(
 )
 
 PiInterop.ok("a confirm the session asks is answered from the phone")
+
+if PiInterop.shown(Session.snapshot(session)) =~ "Command said later",
+  do: PiInterop.fail!("the slash command dropped with the aborted run ran after all")
 
 sid = "0b6f5d1e-1111-4222-8333-#{:rand.uniform(899_999_999_999) + 100_000_000_000}"
 MacDirectory.new_session(client, sid, folder.path, "hello new", "pi")

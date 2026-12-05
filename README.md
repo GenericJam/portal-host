@@ -105,11 +105,12 @@ A slash command typed on the phone (`/name args`) runs in the session as if type
 run it from outside its terminal UI; a `/word` the agent has no command for goes to the model as text, as before:
 
 - **pi**: extension commands, prompt templates and skills (`/skill:name`) run as commands. One sent while a run streams
-  waits for the run to end (the phone is told), then runs. pi's own commands (`/model`, `/tree`, `/compact`, …) only run
+  waits for the run to end (the phone is told), then runs, and prompts sent after it wait behind it. Stopping the run
+  (Esc, the phone's Stop, `/new`, quitting) drops what waited, as pi's terminal does with queued messages, and says so. pi's own commands (`/model`, `/tree`, `/compact`, …) only run
   in pi's terminal UI: the phone gets a notice saying so, and nothing is sent.
 - **opencode**: the server's commands, its own (`/init`, `/review`, …) and yours (`commands` in `opencode.json`,
   `.opencode/commands/*.md`), run as commands, steered into a running turn or queued as a prompt would be. The terminal
-  UI's own commands aren't the server's: they go to the model as text. A command that fails is a notice on the phone.
+  UI's own commands aren't the server's: they go to the model as text. A command that fails is a notice on the phone (one opencode takes more than 15 s to start may still be running).
 - **omp**: slash commands go to the model as text for now; running them needs a change in omp's Collab (pending
   upstream).
 

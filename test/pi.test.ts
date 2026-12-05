@@ -459,26 +459,42 @@ describe("a guest's slash commands in pi", () => {
 		expect(s.told).toEqual([]);
 	});
 
-	test("while a run streams, a command waits for the run to settle (the guest is told), then each runs in order", () => {
+	test("while a run streams, a command waits for the run to settle (the guest is told); what follows it waits behind it; all go in order", () => {
 		const s = setup(["review", "deploy"]);
-		s.prompts.send("/review", undefined, false, true, s.tell);
 		s.prompts.send("steer this", undefined, false, true, s.tell);
+		s.prompts.send("/review", undefined, false, true, s.tell);
+		s.prompts.send("also check tests", undefined, false, true, s.tell);
 		s.prompts.send("/deploy now", undefined, true, true, s.tell);
-		s.prompts.send("/nope", undefined, true, true, s.tell);
-		expect(s.sent).toEqual([
-			["steer this", { deliverAs: "steer" }],
-			["/nope", { deliverAs: "followUp" }],
-		]);
+		expect(s.sent).toEqual([["steer this", { deliverAs: "steer" }]]);
 		expect(s.told).toEqual([
 			["info", "/review runs when pi's current run ends."],
+			["info", "This prompt waits for /review, sent before it: it goes after it, when pi's current run ends."],
 			["info", "/deploy runs when pi's current run ends."],
 		]);
 		s.sent.length = 0;
-		s.prompts.settled();
-		s.prompts.settled();
+		s.prompts.settled(false);
+		s.prompts.settled(false);
 		expect(s.sent).toEqual([
 			["/review", { expandPromptTemplates: true }],
+			["also check tests", undefined],
 			["/deploy now", { expandPromptTemplates: true }],
+		]);
+		// Nothing waits any more: a prompt in the next run steers again.
+		s.prompts.send("next", undefined, false, true, s.tell);
+		expect(s.sent.at(-1)).toEqual(["next", { deliverAs: "steer" }]);
+	});
+
+	test("a run stopped (Esc, Stop, /new, quitting) drops what waited, and each guest is told", () => {
+		const s = setup(["review"]);
+		s.prompts.send("/review", undefined, false, true, s.tell);
+		s.prompts.send("and then this", undefined, false, true, s.tell);
+		s.told.length = 0;
+		s.prompts.settled(true);
+		s.prompts.settled(false);
+		expect(s.sent).toEqual([]);
+		expect(s.told).toEqual([
+			["info", "/review didn't run: the run it waited for was stopped."],
+			["info", "A prompt that waited for a command wasn't sent: the run was stopped."],
 		]);
 	});
 
@@ -486,7 +502,7 @@ describe("a guest's slash commands in pi", () => {
 		const s = setup(["model"]);
 		s.prompts.send("/model sonnet", undefined, false, false, s.tell);
 		s.prompts.send("/tree", undefined, false, true, s.tell);
-		s.prompts.settled();
+		s.prompts.settled(false);
 		expect(s.sent).toEqual([]);
 		expect(s.told).toEqual([
 			["error", "/model is one of pi's own commands: it only runs in pi's terminal."],

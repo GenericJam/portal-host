@@ -634,7 +634,14 @@ export class OpencodeBridge {
 						try {
 							await submit(api, sid, text, files, followUp ? "queue" : "steer");
 						} catch (e) {
-							this.#failed(room, command ? `run /${command.name}` : "send the prompt", e);
+							if (e instanceof ApiError && e.timedOut) {
+								// opencode may be at it still (a slow plugin command): not a failure to report as one.
+								const message = command
+									? `/${command.name} may still be running: opencode didn't answer within 15 s.`
+									: "The prompt may still have reached opencode: it didn't answer within 15 s.";
+								this.#log("warn", message);
+								room.host.event({ type: "notice", level: "info", message });
+							} else this.#failed(room, command ? `run /${command.name}` : "send the prompt", e);
 						}
 					});
 				},

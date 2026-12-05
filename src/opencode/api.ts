@@ -95,10 +95,13 @@ export class ApiError extends Error {
 	status: number;
 	/** opencode's name for the error (`_tag`: `CommandNotFoundError`, …), when it gave one. */
 	tag: string | undefined;
-	constructor(status: number, message: string, tag?: string) {
+	/** No answer within the 15 s a request may take: what it asked for may still happen. */
+	timedOut: boolean;
+	constructor(status: number, message: string, tag?: string, timedOut = false) {
 		super(message);
 		this.status = status;
 		this.tag = tag;
+		this.timedOut = timedOut;
 	}
 }
 
@@ -116,6 +119,7 @@ export class OpencodeApi {
 
 	async request(method: string, path: string, body?: unknown): Promise<unknown> {
 		let res: Response;
+		let text: string;
 		try {
 			res = await fetch(`${this.endpoint.url}${path}`, {
 				method,
@@ -127,10 +131,18 @@ export class OpencodeApi {
 				body: body === undefined ? undefined : JSON.stringify(body),
 				signal: AbortSignal.timeout(TIMEOUT_MS),
 			});
+			text = await res.text();
 		} catch (e) {
-			throw new ApiError(0, `opencode's server at ${this.endpoint.url} doesn't answer (${(e as Error).message})`);
+			const timedOut = (e as Error).name === "TimeoutError";
+			throw new ApiError(
+				0,
+				timedOut
+					? `opencode ${method} ${path.split("?")[0]}: no answer within ${TIMEOUT_MS / 1000} s`
+					: `opencode's server at ${this.endpoint.url} doesn't answer (${(e as Error).message})`,
+				undefined,
+				timedOut,
+			);
 		}
-		const text = await res.text();
 		if (!res.ok) {
 			let message = text.slice(0, 300);
 			let tag: string | undefined;

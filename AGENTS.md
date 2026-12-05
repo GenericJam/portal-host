@@ -53,7 +53,7 @@ The shared test vectors prove it:
   (`Portal.Collab.MacDirectory`) against this host (under omp's Bun) and a stand-in omp through a local portal-relay.
 - `test/interop/run-pi.sh [portal checkout] [portal-relay checkout]` installs pi from npm into a temporary prefix, with
   a stand-in model (`test/interop/pi-fake.ts`, pi's faux provider: no API key), runs the host under Node, and has
-  Portal's clients resume a saved pi session, join it (`Portal.Collab.Session`), prompt, run slash commands (one queued behind a run), abort and answer a confirm,
+  Portal's clients resume a saved pi session, join it (`Portal.Collab.Session`), prompt, run slash commands (one queued behind a run is dropped when it's aborted), abort and answer a confirm,
   then start a new pi session.
 
 - `test/interop/run-opencode.sh [portal checkout] [portal-relay checkout]` installs OpenCode 2 from npm into a
