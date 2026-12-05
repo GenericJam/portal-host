@@ -6,7 +6,7 @@
  * and a localhost relay.
  */
 import { afterEach, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureConfig } from "../src/config.ts";
 import { isSid } from "../src/directory.ts";
@@ -398,7 +398,7 @@ function fakeServer(version = "2.4.5") {
 	const requests: Array<{ method: string; path: string; body: Json | undefined }> = [];
 	const streams: Array<ReadableStreamDefaultController<Uint8Array>> = [];
 	const permission = events.find(e => e.type === "permission.asked")!.data as Json;
-	const state = { running: true, pending: [permission] };
+	const state: { running: boolean; pending: Json[]; gate?: Promise<void> } = { running: true, pending: [permission] };
 	const session = { id: SID, title: "Portal test", time: { created: 1796441144527 }, location: { directory: "/w" } };
 	const json = (data: unknown) => Response.json(data);
 	const server = Bun.serve({
@@ -423,7 +423,10 @@ function fakeServer(version = "2.4.5") {
 				return json({ data: desc ? [...messages].reverse().slice(0, limit) : messages.slice(0, limit), cursor: {} });
 			}
 			if (p === `/api/session/${SID}/inbox` || p === `/api/session/${SID}/form`) return json({ data: [] });
-			if (p === `/api/session/${SID}/permission`) return json({ data: state.pending });
+			if (p === `/api/session/${SID}/permission`) {
+				await state.gate;
+				return json({ data: state.pending });
+			}
 			if (p.startsWith(`/api/session/${SID}/permission/`) && p.endsWith("/reply")) {
 				state.pending = state.pending.filter(r => !p.includes(String(r.id)));
 				return json({});
@@ -560,6 +563,78 @@ describe("the opencode bridge", () => {
 		await bridge.list();
 		await waitFor(() => g.of("ui-request-end").some(f => f.reqId === again.reqId));
 		await waitFor(() => g.of("state").some(f => (f.state as Json).isStreaming === false));
+	});
+
+	test("a look read while an event came in doesn't undo it: the event's question stays", async () => {
+		const relay = startRelay();
+		cleanups.push(relay.stop);
+		const server = fakeServer();
+		useServer(server.url);
+		const bridge = new OpencodeBridge({ log: () => {}, relay: relay.url });
+		cleanups.push(() => bridge.stop());
+		let hosts: Json[] = [];
+		for (let i = 0; i < 200 && hosts.length === 0; i++) {
+			const listed = await bridge.list();
+			hosts = listed.ok ? listed.value : [];
+			if (hosts.length === 0) await Bun.sleep(20);
+		}
+		const link = bridge.link(hosts[0]);
+		if (!link.ok) throw new Error(link.error);
+		const g = new Guest(link.value.wsUrl, link.value.key);
+		await g.opened;
+		g.send({ t: "hello", proto: PROTO, name: "Phone", writeToken: b64(link.value.writeToken!) });
+		await waitFor(() => g.of("ui-request").length > 0 && server.streams() > 0);
+
+		// The server is read (and answers "nothing pending") while a new request arrives as an event.
+		const { promise: gate, resolve: open } = Promise.withResolvers<void>();
+		server.state.gate = gate;
+		server.state.pending = [];
+		const asked = server.requests.length;
+		const look = bridge.list();
+		await waitFor(() => server.requests.slice(asked).some(r => r.path.endsWith("/permission")));
+		server.push({ type: "permission.asked", data: { id: "per_3", sessionID: SID, action: "edit", resources: ["b.ts"] } });
+		await waitFor(() => g.of("ui-request").some(f => (f.request as Json).title === "edit: b.ts"));
+		const third = g.of("ui-request").find(f => (f.request as Json).title === "edit: b.ts")!.request as Json;
+		open();
+		await look;
+		// Frames arrive in order: once a later state frame is here, a withdrawal would have been too.
+		g.send({ t: "resume" });
+		await waitFor(() => g.of("error").length > 0);
+		expect(g.of("ui-request-end").some(f => f.reqId === third.reqId)).toBe(false);
+	});
+
+	test("no server: the first look starts opencode's service, once a run; later ones say how; a phone asking starts it", async () => {
+		const dir = mkdtempSync(join(process.env.HOME!, "fake-opencode-"));
+		const calls = join(dir, "calls");
+		const exe = join(dir, "opencode");
+		writeFileSync(exe, `#!/bin/sh\necho "$*" >> '${calls}'\n[ "$1" = "--version" ] && echo "opencode v2.4.5"\nexit 0\n`, {
+			mode: 0o755,
+		});
+		const before = process.env.PORTAL_OPENCODE;
+		process.env.PORTAL_OPENCODE = exe;
+		cleanups.push(() => {
+			process.env.PORTAL_OPENCODE = before;
+		});
+		const starts = () =>
+			existsSync(calls)
+				? readFileSync(calls, "utf8")
+						.split("\n")
+						.filter(l => l === "service start").length
+				: 0;
+		let now = 0;
+		const bridge = new OpencodeBridge({ log: () => {}, monotonic: () => now });
+		cleanups.push(() => bridge.stop());
+
+		expect(await bridge.list()).toEqual({ ok: false, error: expect.stringContaining("starting it (opencode service start)") });
+		await waitFor(() => starts() === 1);
+		expect(await bridge.list()).toEqual({
+			ok: false,
+			error: expect.stringContaining("run opencode on the computer (or opencode service start)"),
+		});
+		// A minute on, a phone resuming an opencode session starts it again.
+		now += 61_000;
+		expect(await bridge.open("ses_0123456789")).toEqual({ ok: false, error: expect.stringContaining("starting it") });
+		await waitFor(() => starts() === 2);
 	});
 
 	test("an OpenCode 1 server is named in the listing's error, not spoken to", async () => {

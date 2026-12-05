@@ -158,6 +158,10 @@ export class OpencodeBridge {
 	#waiting = new Map<string, Set<string>>();
 	#notices: Array<{ kind: NoticeKind; host: OmpHost; at: number }> = [];
 	#serviceStarted = -Infinity;
+	/** Whether a look found no server yet this run: the first starts it. */
+	#looked = false;
+	/** Bumped by each event that changes a run or a question: a look read while one came in is stale. */
+	#epoch = 0;
 	#versionChecked?: { at: number; version: string };
 	#logged = new Set<string>();
 
@@ -222,9 +226,11 @@ export class OpencodeBridge {
 
 	/**
 	 * No server answers: an OpenCode 1 is named; an OpenCode 2 gets its shared
-	 * service started (`opencode service start`) only when a phone asks for one
-	 * of its sessions (`start`), at most once a minute. Listing never starts
-	 * it: a user who stopped it, or only has opencode installed, keeps it off.
+	 * service started (`opencode service start`): at the host's first look
+	 * (once a run, so a computer with only opencode isn't left with nothing to
+	 * list), and when a phone asks for one of its sessions (`start`), at most
+	 * once a minute. Later looks never start it: a user who stopped it keeps it
+	 * off until the host starts again.
 	 */
 	async #noServer(start: boolean): Promise<string> {
 		if (process.env.PORTAL_OPENCODE_URL) return `opencode's server at ${process.env.PORTAL_OPENCODE_URL} doesn't answer.`;
@@ -240,8 +246,10 @@ export class OpencodeBridge {
 		}
 		const { version } = this.#versionChecked;
 		if (/^(opencode )?v?1\./.test(version)) return `This computer has OpenCode 1 (${version}). ${V2}`;
-		if (!start) {
-			return "opencode's background server isn't running: run opencode on the computer, or start an opencode session from the phone.";
+		const first = !this.#looked;
+		this.#looked = true;
+		if (!start && !first) {
+			return "opencode's background server isn't running: run opencode on the computer (or opencode service start) for your phone to see its sessions.";
 		}
 		if (this.#now() - this.#serviceStarted >= START_SERVICE_MS) {
 			this.#serviceStarted = this.#now();
@@ -289,6 +297,7 @@ export class OpencodeBridge {
 
 	#onEvent(event: Json) {
 		const data = obj(event.data);
+		if (/^(permission|form|session\.execution)\./.test(String(event.type))) this.#epoch++;
 		if (event.type === "server.connected") {
 			// Live only: what happened while it was away is read again.
 			for (const room of this.#rooms.values()) {
@@ -513,11 +522,14 @@ export class OpencodeBridge {
 		const api = this.#api;
 		if (!api) return;
 		try {
+			const epoch = this.#epoch;
 			const active = await api.active();
 			const sids = [room.sid];
 			for (const s of active) if (s !== room.sid && (await this.#rootOf(s, api)) === room.sid) sids.push(s);
 			const pending: Pending[] = [];
 			for (const s of sids) pending.push(...(await this.#pendingOf(api, s)));
+			// An event came in meanwhile: what was read may be older than it; the next look settles.
+			if (this.#epoch !== epoch) return;
 			this.#settle(room, active.includes(room.sid), pending);
 			this.#waiting.set(room.sid, new Set(pending.map(([, r]) => String(r.id))));
 		} catch (e) {
@@ -695,6 +707,7 @@ export class OpencodeBridge {
 		const api = connected.value;
 		const busy = new Set<string>();
 		const pending = new Map<string, Pending[]>();
+		const epoch = this.#epoch;
 		try {
 			for (const sid of await api.active()) {
 				const root = await this.#rootOf(sid, api);
@@ -709,9 +722,12 @@ export class OpencodeBridge {
 			const opened = await this.#room(sid, true);
 			if (!opened.ok) this.#log("warn", `couldn't open a room for ${sid}: ${opened.error}`, true);
 		}
-		// What the server says now wins over events missed: runs, questions, what each session waits for.
-		this.#waiting = new Map([...pending].map(([root, found]) => [root, new Set(found.map(([, r]) => String(r.id)))]));
-		for (const room of this.#rooms.values()) this.#settle(room, busy.has(room.sid), pending.get(room.sid) ?? []);
+		// What the server says now wins over events missed (runs, questions, what each session waits for),
+		// unless an event came in while it was read: then the events are newer, and the next look settles.
+		if (this.#epoch === epoch) {
+			this.#waiting = new Map([...pending].map(([root, found]) => [root, new Set(found.map(([, r]) => String(r.id)))]));
+			for (const room of this.#rooms.values()) this.#settle(room, busy.has(room.sid), pending.get(room.sid) ?? []);
+		}
 		const input = new Set(pending.keys());
 		this.#sweep(busy);
 		const hosts: OmpHost[] = [];
