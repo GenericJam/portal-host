@@ -4,7 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnScript } from "../src/pty.ts";
-import { launcher } from "../src/service.ts";
+import { bootstrapAgent, launcher } from "../src/service.ts";
 import { OVERLAY, type StartRequest, createRunner, label, ompArgs, ompLaunch, piArgs, piLaunch } from "../src/runner.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "omp-portal-runner-"));
@@ -162,5 +162,33 @@ describe("the login service's program", () => {
 		} finally {
 			process.env.PORTAL_OMP = "/nonexistent/omp";
 		}
+	});
+});
+
+describe("loading the LaunchAgent", () => {
+	/** A launchctl that knows the old job for `printsLeft` more looks and answers bootstrap with `bootstraps`, in order. */
+	function launchctl(printsLeft: number, bootstraps: number[]) {
+		const calls: string[] = [];
+		let slept = 0;
+		const run = (_command: string, args: string[]) => {
+			calls.push(args[0]);
+			if (args[0] === "print") return { code: printsLeft-- > 0 ? 0 : 113, out: "" };
+			if (args[0] === "bootstrap") return { code: bootstraps.shift() ?? 0, out: "Input/output error" };
+			return { code: 0, out: "" };
+		};
+		return { calls, run, sleep: (ms: number) => (slept += ms), slept: () => slept };
+	}
+
+	test("waits until the old job is gone, and tries a bootstrap refused with error 5 once more", () => {
+		const l = launchctl(2, [5, 0]);
+		bootstrapAgent("/a.plist", "501", l.run, l.sleep);
+		expect(l.calls).toEqual(["bootout", "print", "print", "print", "bootstrap", "print", "bootstrap"]);
+	});
+
+	test("the wait is bounded; a second refusal is an error", () => {
+		const l = launchctl(Number.POSITIVE_INFINITY, [5, 5]);
+		expect(() => bootstrapAgent("/a.plist", "501", l.run, l.sleep)).toThrow("launchctl bootstrap failed (5): Input/output error");
+		expect(l.calls.filter(c => c === "bootstrap")).toHaveLength(2);
+		expect(l.slept()).toBeLessThanOrEqual(2 * 10_000 + 1000);
 	});
 });

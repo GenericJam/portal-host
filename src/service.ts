@@ -207,6 +207,42 @@ function cmd(command: string, args: string[]): { code: number; out: string } {
 
 const uid = () => String(process.getuid?.() ?? cmd("id", ["-u"]).out);
 
+export type Run = (command: string, args: string[]) => { code: number; out: string };
+
+const BOOTOUT_WAIT_MS = 10_000;
+const POLL_MS = 100;
+/** launchctl's "Input/output error": a job of that label is still being torn down. */
+const EIO = 5;
+
+function sleepSync(ms: number) {
+	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Loads the LaunchAgent at `path` as `gui/<uid>`, replacing a loaded one:
+ * boots it out, waits (at most 10 s) until launchd no longer knows the label,
+ * then bootstraps; a bootstrap refused with error 5 (the old job still going
+ * away) is tried once more after the wait. Throws a sentence when it can't.
+ */
+export function bootstrapAgent(path: string, user: string, run: Run = cmd, sleep: (ms: number) => void = sleepSync): void {
+	const job = `gui/${user}/${LABEL}`;
+	const gone = () => {
+		for (let waited = 0; run("launchctl", ["print", job]).code === 0; waited += POLL_MS) {
+			if (waited >= BOOTOUT_WAIT_MS) return;
+			sleep(POLL_MS);
+		}
+	};
+	run("launchctl", ["bootout", job]);
+	gone();
+	let r = run("launchctl", ["bootstrap", `gui/${user}`, path]);
+	if (r.code === EIO) {
+		gone();
+		sleep(1000);
+		r = run("launchctl", ["bootstrap", `gui/${user}`, path]);
+	}
+	if (r.code !== 0) throw new Error(`launchctl bootstrap failed (${r.code}): ${r.out}`);
+}
+
 export function installed(): boolean {
 	const path = servicePath();
 	return path !== undefined && existsSync(path);
@@ -225,9 +261,7 @@ export function install(): string {
 	if (platform === "launchd") {
 		writeFileSync(path, plist(argv, hostEnv(bun), log));
 		// A loaded agent is replaced.
-		cmd("launchctl", ["bootout", `gui/${uid()}/${LABEL}`]);
-		const r = cmd("launchctl", ["bootstrap", `gui/${uid()}`, path]);
-		if (r.code !== 0) throw new Error(`launchctl bootstrap failed (${r.code}): ${r.out}`);
+		bootstrapAgent(path, uid());
 	} else {
 		writeFileSync(path, unit(argv, hostEnv(bun), log));
 		cmd("systemctl", ["--user", "daemon-reload"]);
@@ -261,8 +295,7 @@ export function start(): string {
 				: cmd("systemctl", ["--user", "start", UNIT]);
 		if (r.code !== 0 && servicePlatform() === "launchd") {
 			// Not loaded (a bootout by hand): load it, which runs it.
-			const b = cmd("launchctl", ["bootstrap", `gui/${uid()}`, servicePath()!]);
-			if (b.code !== 0) throw new Error(`launchctl bootstrap failed (${b.code}): ${b.out}`);
+			bootstrapAgent(servicePath()!, uid());
 		} else if (r.code !== 0) {
 			throw new Error(`systemctl --user start failed (${r.code}): ${r.out}`);
 		}

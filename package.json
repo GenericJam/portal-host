@@ -1,6 +1,6 @@
 {
 	"name": "portal-host",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Portal's computer side for omp and pi: pair your phone with this computer and open its omp and pi sessions from Portal",
 	"license": "MIT",
 	"type": "module",
