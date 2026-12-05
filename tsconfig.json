@@ -12,7 +12,8 @@
 		"noUnusedLocals": true,
 		"noUnusedParameters": false,
 		"verbatimModuleSyntax": true,
-		"erasableSyntaxOnly": true
+		"erasableSyntaxOnly": true,
+		"jsx": "preserve"
 	},
 	"include": ["src", "test", "scripts"],
 	"exclude": ["test/interop/pi-fake.ts"]

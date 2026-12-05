@@ -1,6 +1,7 @@
 /**
- * A pi session as an omp Collab host (protocol 3, `@oh-my-pi/pi-wire`), so
- * Portal's guest joins it as it joins an omp session. The room is this
+ * A pi or opencode session as an omp Collab host (protocol 3,
+ * `@oh-my-pi/pi-wire`), so Portal's guest joins it as it joins an omp
+ * session. The room is this
  * host's: a random room id, a 32-byte AES-256-GCM key and a 16-byte write
  * token, on a Collab relay (`socket.ts`); its control link carries both.
  *
@@ -68,6 +69,8 @@ interface Pending {
 export interface CollabOptions {
 	relay?: string;
 	openSocket?: SocketFactory;
+	/** The agent the session runs in, as the guests see it: `pi` unless said. */
+	agent?: string;
 }
 
 /** A new room on `relay`: its control link. */
@@ -191,7 +194,7 @@ export class CollabHost {
 			default:
 				return this.#error(
 					peer,
-					`A pi session doesn't take ${typeof frame.t === "string" ? `"${frame.t.slice(0, 32)}"` : "that"}.`,
+					`A ${this.#agent} session doesn't take ${typeof frame.t === "string" ? `"${frame.t.slice(0, 32)}"` : "that"}.`,
 				);
 		}
 	}
@@ -200,7 +203,7 @@ export class CollabHost {
 		if (frame.proto !== PROTO) {
 			return this.#error(
 				peer,
-				`This pi session speaks Collab protocol ${PROTO}, not ${String(frame.proto).slice(0, 16)}: update Portal.`,
+				`This ${this.#agent} session speaks Collab protocol ${PROTO}, not ${String(frame.proto).slice(0, 16)}: update Portal.`,
 			);
 		}
 		const name = typeof frame.name === "string" ? clean(frame.name, MAX_NAME) : "";
@@ -209,7 +212,12 @@ export class CollabHost {
 		// Entries appended before the snapshot go now, to the guests already in.
 		this.#sync();
 		this.#flushThrottled();
-		const all = entries(this.#session.branch());
+		this.#snapshot(peer, readOnly, entries(this.#session.branch()));
+		if (!readOnly) for (const { request } of this.#pending.values()) this.#send({ t: "ui-request", request }, peer);
+		this.stateSoon();
+	}
+
+	#snapshot(peer: number, readOnly: boolean, all: Json[]) {
 		this.#send(
 			{
 				t: "welcome",
@@ -224,8 +232,25 @@ export class CollabHost {
 		);
 		const parts = chunks(all);
 		parts.forEach((part, i) => this.#send({ t: "snapshot-chunk", entries: part, final: i === parts.length - 1 }, peer));
-		if (!readOnly) for (const { request } of this.#pending.values()) this.#send({ t: "ui-request", request }, peer);
-		this.stateSoon();
+	}
+
+	/**
+	 * The session's history changed under the guests (a revert, events missed):
+	 * each guest gets a new `welcome` and snapshot, which replace its transcript.
+	 */
+	resnapshot(): void {
+		if (this.#stopped) return;
+		clearTimeout(this.#syncTimer);
+		this.#syncTimer = undefined;
+		this.#flushThrottled();
+		const branch = this.#session.branch();
+		this.#sent = new Set(branch.map(e => e.id).filter((id): id is string => typeof id === "string"));
+		const all = entries(branch);
+		for (const [peer, p] of this.#peers) if (p.joined) this.#snapshot(peer, p.readOnly, all);
+	}
+
+	get #agent(): string {
+		return this.#opts.agent ?? "pi";
 	}
 
 	#write(frame: Json) {
@@ -258,7 +283,7 @@ export class CollabHost {
 
 	#state(): Json {
 		const participants = [
-			{ name: "pi", role: "host" },
+			{ name: this.#agent, role: "host" },
 			...[...this.#peers.values()].filter(p => p.joined).map(p => ({ name: p.name, role: "guest", readOnly: p.readOnly })),
 		];
 		return { ...this.#session.state(), participants };

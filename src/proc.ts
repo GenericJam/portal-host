@@ -1,5 +1,5 @@
 /**
- * Running omp, pi and rex: never through a shell, each word its own argument.
+ * Running omp, pi, opencode and rex: never through a shell, each word its own argument.
  * Plain `node:child_process`, so it runs the same under Node and under omp's Bun.
  */
 import { spawn } from "node:child_process";
@@ -48,6 +48,11 @@ export function ompExecutable(): string | undefined {
 /** The pi executable: `$PORTAL_PI`, else `pi` on the PATH. */
 export function piExecutable(): string | undefined {
 	return which(process.env.PORTAL_PI || "pi");
+}
+
+/** The opencode executable: `$PORTAL_OPENCODE`, else `opencode` on the PATH. */
+export function opencodeExecutable(): string | undefined {
+	return which(process.env.PORTAL_OPENCODE || "opencode");
 }
 
 export interface Ran {

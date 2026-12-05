@@ -49,6 +49,8 @@ export PORTAL_OMP="$t/fake-omp"
 export PORTAL_REX=/nonexistent/rex
 export PORTAL_OMP_SESSIONS="$t/sessions"
 export PORTAL_PI=/nonexistent/pi
+export PORTAL_OPENCODE=/nonexistent/opencode
+unset PORTAL_OPENCODE_URL XDG_STATE_HOME
 export PORTAL_PI_RUN="$t/pi-run"
 export PORTAL_PUSH_RELAY="http://127.0.0.1:$push_port/portal/push"
 export SHELL=/bin/sh

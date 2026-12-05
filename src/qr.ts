@@ -5,21 +5,42 @@
  */
 import qrcode from "qrcode-generator";
 
-export function qrLines(text: string): string[] {
+/** One line's cells of the same colours: `top` and `bottom` dark or not, `n` columns. */
+export interface Run {
+	top: boolean;
+	bottom: boolean;
+	n: number;
+}
+
+/** The code's lines, two module rows each, as runs of upper half blocks (`▀`: `top` the foreground). */
+export function qrRuns(text: string): Run[][] {
 	const qr = qrcode(0, "M");
 	qr.addData(text, "Byte");
 	qr.make();
 	const n = qr.getModuleCount();
 	const size = n + 8;
 	const dark = (r: number, c: number) => r >= 4 && c >= 4 && r < n + 4 && c < n + 4 && qr.isDark(r - 4, c - 4);
-	const colour = (d: boolean) => (d ? 16 : 231);
-	const lines: string[] = [];
+	const lines: Run[][] = [];
 	for (let r = 0; r < size; r += 2) {
-		let line = "";
-		for (let c = 0; c < size; c++) line += `\x1b[38;5;${colour(dark(r, c))};48;5;${colour(dark(r + 1, c))}m▀`;
-		lines.push(`${line}\x1b[0m`);
+		const runs: Run[] = [];
+		for (let c = 0; c < size; c++) {
+			const top = dark(r, c);
+			const bottom = dark(r + 1, c);
+			const last = runs.at(-1);
+			if (last && last.top === top && last.bottom === bottom) last.n++;
+			else runs.push({ top, bottom, n: 1 });
+		}
+		lines.push(runs);
 	}
 	return lines;
+}
+
+/** The lines of `qrRuns`, in 256-colour escapes. */
+export function qrLines(lines: Run[][]): string[] {
+	const colour = (d: boolean) => (d ? 16 : 231);
+	return lines.map(
+		runs => `${runs.map(r => `\x1b[38;5;${colour(r.top)};48;5;${colour(r.bottom)}m${"▀".repeat(r.n)}`).join("")}\x1b[0m`,
+	);
 }
 
 /** The columns the code needs: a row that wraps can't be scanned. */

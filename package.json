@@ -1,12 +1,13 @@
 {
 	"name": "portal-host",
-	"version": "0.2.1",
-	"description": "Portal's computer side for omp and pi: pair your phone with this computer and open its omp and pi sessions from Portal",
+	"version": "0.3.0",
+	"description": "Portal's computer side for omp, pi and opencode: pair your phone with this computer and open its omp, pi and opencode sessions from Portal",
 	"license": "MIT",
 	"type": "module",
 	"keywords": [
 		"pi-package",
 		"omp-plugin",
+		"opencode-plugin",
 		"portal"
 	],
 	"repository": {
@@ -25,6 +26,10 @@
 		"extensions": [
 			"./src/pi/extension.ts"
 		]
+	},
+	"exports": {
+		".": "./src/opencode/plugin.ts",
+		"./tui": "./src/opencode/tui.tsx"
 	},
 	"files": [
 		"src",

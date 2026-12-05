@@ -148,7 +148,7 @@ export function newest(
 	return { entries, folders, catalog: seen };
 }
 
-/** True when a session file for `sid` is saved here: omp and pi name it `<time>_<sid>.jsonl`. */
+/** True when a session file for `sid` is saved here: omp and pi name it `<time>_<sid>.jsonl` (a time without `_`). */
 export function known(sid: string, root = ompSessionsDir()): boolean {
 	if (!isSid(sid)) throw new Error("not a session id");
 	let projects: string[];
@@ -158,9 +158,11 @@ export function known(sid: string, root = ompSessionsDir()): boolean {
 		return false;
 	}
 	const suffix = `_${sid}.jsonl`;
+	// The time before the sid has no `_`: `ses_X` isn't the session whose id ends in `_ses_X`.
+	const named = (name: string) => name.endsWith(suffix) && !name.slice(0, -suffix.length).includes("_");
 	return projects.some(project => {
 		try {
-			return readdirSync(join(root, project)).some(name => name.endsWith(suffix));
+			return readdirSync(join(root, project)).some(named);
 		} catch {
 			return false;
 		}

@@ -10,13 +10,14 @@
  * service manager tries again later.
  */
 import tls from "node:tls";
-import { AGENTS } from "./agents.ts";
+import { ompAgent, opencodeAgent, piAgent } from "./agents.ts";
 import { configPath, besideConfig } from "./config.ts";
 import { Host, type Level } from "./host.ts";
 import { claim, release } from "./instance.ts";
 import { spoolDir } from "./notices.ts";
 import { credentialsDir, hasLocalCredentials, pushRelayUrl, shownRelay, tokensPath } from "./push.ts";
-import { createRunner, ompLaunch, piLaunch } from "./runner.ts";
+import { OpencodeBridge } from "./opencode/bridge.ts";
+import { createRunner, ompLaunch, opencodeLaunch, piLaunch } from "./runner.ts";
 import { openHostSocket } from "./socket.ts";
 
 export const OVERLAY_FILE = "omp-portal-collab.yml";
@@ -39,13 +40,21 @@ if (running) {
 	process.exit(1);
 }
 
+// opencode's sessions run in its server: the bridge hosts their rooms, and starts them there.
+const opencode = new OpencodeBridge({ log });
 const runner = createRunner({
-	launches: { omp: ompLaunch(besideConfig(OVERLAY_FILE)), pi: piLaunch },
+	launches: {
+		omp: ompLaunch(besideConfig(OVERLAY_FILE)),
+		pi: piLaunch,
+		opencode: opencodeLaunch(req =>
+			req.text === undefined ? opencode.open(req.sid) : opencode.create(req.sid, req.cwd, req.text),
+		),
+	},
 	log,
 	onExit: (sid, code) => host.exited(sid, code),
 });
 const host: Host = new Host(
-	{ agents: AGENTS, runner, openSocket: openHostSocket, log },
+	{ agents: [ompAgent, piAgent, opencodeAgent(opencode)], runner, openSocket: openHostSocket, log },
 	{ configPath: configPath(), tokensPath: tokensPath(configPath()), spool: spoolDir() },
 );
 
@@ -66,6 +75,7 @@ if (hasLocalCredentials()) {
 function shutdown(reason: string, code: number) {
 	host.stop(reason);
 	runner.stopAll();
+	opencode.stop();
 	release();
 	process.exit(code);
 }
@@ -76,7 +86,7 @@ process.on("SIGHUP", () => shutdown("SIGHUP", 0));
 
 try {
 	const done = host.start();
-	log("info", `Portal host: serving ${host.config.name}'s omp and pi sessions to its paired phones`);
+	log("info", `Portal host: serving ${host.config.name}'s omp, pi and opencode sessions to its paired phones`);
 	const stop = await done;
 	log("info", `Portal host: stopped: ${stop.reason}`);
 	shutdown(stop.reason, stop.failed ? 1 : 0);

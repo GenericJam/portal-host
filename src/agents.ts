@@ -1,15 +1,19 @@
 /**
  * The coding agents whose sessions the host publishes: omp (its Collab
- * sessions through the omp CLI, `omp.ts`) and pi (sessions this package's pi
- * extension shares, through its registry, `pi/registry.ts`). Each also names
- * where it saves sessions, for the saved ones the host offers.
+ * sessions through the omp CLI, `omp.ts`), pi (sessions this package's pi
+ * extension shares, through its registry, `pi/registry.ts`) and opencode
+ * (every session of its server, hosted here: `opencode/bridge.ts`). Each also
+ * names its saved sessions, which the host offers: omp's and pi's files, or
+ * opencode's server's list.
  */
 import type { AgentName, OmpHost } from "./directory.ts";
 import { type Link, parseLink } from "./link.ts";
 import { type Result, cliOmp } from "./omp.ts";
+import { opencodeInstalled } from "./opencode/api.ts";
+import type { OpencodeBridge, SavedSession } from "./opencode/bridge.ts";
 import { hostLink, listHosts } from "./pi/registry.ts";
 import { ompExecutable, piExecutable } from "./proc.ts";
-import { ompSessionsDir, piSessionsDir } from "./sessions.ts";
+import { type FolderUse, ompSessionsDir, piSessionsDir } from "./sessions.ts";
 
 export interface Agent {
 	name: AgentName;
@@ -20,7 +24,18 @@ export interface Agent {
 	link(host: OmpHost): Promise<Result<Link>>;
 	/** Which of the saved sessions `sids` a running agent holds without sharing. */
 	lease(sids: string[]): Promise<Result<Set<string>>>;
-	sessionsDir(): string;
+	/** The directory it saves sessions in, as files (omp, pi). */
+	sessionsDir?(): string;
+	/**
+	 * Its `n` newest saved sessions not in `exclude`, and the `m` folders they
+	 * ran in, when it keeps no session files (opencode).
+	 */
+	saved?(n: number, m: number, exclude: Set<string>): Promise<Result<{ entries: SavedSession[]; folders: FolderUse[] }>>;
+	/**
+	 * The `done` and `input` notices it saw since the last call (opencode's
+	 * events): its sessions' states between looks aren't compared then.
+	 */
+	notices?(): Array<["done" | "input", OmpHost]>;
 }
 
 export const ompAgent: Agent = {
@@ -49,4 +64,16 @@ export const piAgent: Agent = {
 	sessionsDir: piSessionsDir,
 };
 
-export const AGENTS: Agent[] = [ompAgent, piAgent];
+/** opencode, through `bridge`, which hosts its sessions' rooms. */
+export function opencodeAgent(bridge: OpencodeBridge): Agent {
+	return {
+		name: "opencode",
+		installed: opencodeInstalled,
+		list: () => bridge.list(),
+		link: async host => bridge.link(host),
+		// Its server runs every session: none is held elsewhere.
+		lease: async () => ({ ok: true, value: new Set() }),
+		saved: (n, m, exclude) => bridge.saved(n, m, exclude),
+		notices: () => bridge.notices(),
+	};
+}

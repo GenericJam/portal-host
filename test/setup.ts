@@ -1,6 +1,7 @@
 /**
  * Every test runs against a throwaway home: no test reads or writes the real
- * ~/.config/portal, ~/.omp, ~/.pi, the push relay or a public Collab relay.
+ * ~/.config/portal, ~/.omp, ~/.pi, opencode's server, the push relay or a
+ * public Collab relay.
  */
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,6 +20,9 @@ process.env.PORTAL_PI_SESSIONS = join(home, "pi-sessions");
 // A Unix socket's path is short (104 bytes on macOS): the registry gets a short directory of its own.
 process.env.PORTAL_PI_RUN = mkdtempSync("/tmp/ph-");
 process.env.PORTAL_PI_RELAY = "ws://127.0.0.1:9";
+process.env.PORTAL_OPENCODE = "/nonexistent/opencode";
+process.env.XDG_STATE_HOME = join(home, "state");
+delete process.env.PORTAL_OPENCODE_URL;
 delete process.env.PI_CODING_AGENT_DIR;
 delete process.env.PI_CODING_AGENT_SESSION_DIR;
 delete process.env.PORTAL_RELAY;

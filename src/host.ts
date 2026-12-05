@@ -1,7 +1,7 @@
 /**
  * The directory host (`Mix.Portal.Host`): hosts this computer's directory room
- * on its relay and every fallback relay, and publishes its omp and pi sessions
- * to the paired phones.
+ * on its relay and every fallback relay, and publishes its omp, pi and
+ * opencode sessions to the paired phones.
  *
  * - A phone's `list` gets the signed list back; while a phone is in the room,
  *   the agents are asked again every 3 s and a changed list goes to every
@@ -15,10 +15,11 @@
  * - `resume` and `new` start a session of its agent in Rex when it runs, else
  *   headless (`runner.ts`); it is `starting` until the agent shares it, or
  *   carries an `error`.
- * - Notices: `done`/`input` from the sessions' states between looks, `agent`
- *   from the `notify_phone` spool. Each is pushed to the phones' tokens
- *   through the push relay; while a token can be pushed to, the agents are
- *   asked every 5 s even with no phone in the room.
+ * - Notices: `done`/`input` from the sessions' states between looks (or from
+ *   the agent itself: opencode's events), `agent` from the `notify_phone`
+ *   spool. Each is pushed to the phones' tokens through the push relay; while
+ *   a token can be pushed to, the agents are asked every 5 s even with no
+ *   phone in the room.
  *
  * Everything runs in one queue, so the state changes one step at a time.
  */
@@ -119,7 +120,8 @@ interface NewState {
 	error: string | null;
 }
 
-const NONE_INSTALLED = "Neither omp nor pi is on the computer's PATH (or set $PORTAL_OMP or $PORTAL_PI to it).";
+const NONE_INSTALLED =
+	"None of omp, pi and opencode is on the computer's PATH (or set $PORTAL_OMP, $PORTAL_PI or $PORTAL_OPENCODE to it).";
 
 type LinkResult = Result<Link>;
 
@@ -631,24 +633,38 @@ export class Host {
 	/**
 	 * The newest saved sessions of the agents that answered that aren't shared,
 	 * and the folders of the newest ones, to the minute. omp and pi saving into
-	 * one directory each keep their own files.
+	 * one directory each keep their own files; opencode's server lists its own.
 	 */
 	async #offer(agents: Agent[], live: Set<string>) {
-		const roots = agents.map(a => a.sessionsDir());
+		const roots = agents.map(a => a.sessionsDir?.());
 		const entries: Array<Sessions.Entry & { agent: AgentName; open: boolean }> = [];
 		const folders = new Map<string, number>();
 		const catalogs = new Map<AgentName, Sessions.Catalog>();
 		for (const [i, agent] of agents.entries()) {
-			const shared = roots.indexOf(roots[i]) !== roots.lastIndexOf(roots[i]);
-			const found = this.#deps.sessions.newest(
-				MAX_STOPPED,
-				MAX_FOLDERS,
-				live,
-				this.#catalogs.get(agent.name),
-				roots[i],
-				shared ? agent.name : undefined,
-			);
-			catalogs.set(agent.name, found.catalog);
+			const root = roots[i];
+			let found: { entries: Sessions.Entry[]; folders: Sessions.FolderUse[] };
+			if (root !== undefined) {
+				const shared = roots.indexOf(root) !== roots.lastIndexOf(root);
+				const read = this.#deps.sessions.newest(
+					MAX_STOPPED,
+					MAX_FOLDERS,
+					live,
+					this.#catalogs.get(agent.name),
+					root,
+					shared ? agent.name : undefined,
+				);
+				catalogs.set(agent.name, read.catalog);
+				found = read;
+			} else if (agent.saved) {
+				const saved = await agent.saved(MAX_STOPPED, MAX_FOLDERS, live);
+				if (!saved.ok) {
+					this.#setError(agent.name, saved.error);
+					continue;
+				}
+				found = saved.value;
+			} else {
+				continue;
+			}
 			const held = await agent.lease(found.entries.map(e => e.sid));
 			if (!held.ok) {
 				this.#setError(agent.name, held.error);
@@ -751,7 +767,7 @@ export class Host {
 			this.news.has(sid) ||
 			this.starting.has(sid) ||
 			this.stopped.some(e => e.sid === sid) ||
-			this.#deps.agents.some(a => this.#deps.sessions.known(sid, a.sessionsDir()))
+			this.#deps.agents.some(a => a.sessionsDir !== undefined && this.#deps.sessions.known(sid, a.sessionsDir()))
 		);
 	}
 
@@ -791,11 +807,19 @@ export class Host {
 		const since = this.#deps.now() - NOTICE_MS;
 		this.notices = this.notices.filter(n => n.at > since);
 		if (hosts) {
+			// An agent that tells its own notices isn't compared between looks.
+			const own = this.#deps.agents.filter(a => a.notices !== undefined).map(a => a.name);
+			const compared = hosts.filter(h => !own.includes(h.agent as AgentName));
 			const before = this.#looked !== undefined && now - this.#looked <= STALE_MS ? this.#states : undefined;
-			const { events, states } = Notices.transitions(before, hosts);
+			const { events, states } = Notices.transitions(before, compared);
 			this.#states = states;
 			this.#looked = now;
 			for (const [kind, host] of events) {
+				this.#notify(kind, host.sessionId, Notices.title(host.sessionName, host.cwd), Notices.body(kind));
+			}
+		}
+		for (const agent of this.#installed()) {
+			for (const [kind, host] of agent.notices?.() ?? []) {
 				this.#notify(kind, host.sessionId, Notices.title(host.sessionName, host.cwd), Notices.body(kind));
 			}
 		}

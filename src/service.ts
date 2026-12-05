@@ -1,7 +1,8 @@
 /**
  * Running the host at login: a macOS LaunchAgent or a systemd user unit that
  * runs `daemon.ts` with the omp executable (`BUN_BE_BUN=1`, so omp's embedded
- * Bun runs it) when omp is installed, else with Node (22.19 or later, which
+ * Bun runs it) when omp is installed, else with the Bun that runs this (Bun,
+ * or opencode's binary, Bun inside too), else with Node (22.19 or later, which
  * runs TypeScript as it is: what pi runs on). Both restart a host that failed
  * and leave one that stopped on purpose. The label and file names are the
  * ones the omp-only package used, so installing again replaces its service.
@@ -12,7 +13,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { configPath } from "./config.ts";
 import { DAEMON, runningHost } from "./instance.ts";
-import { ompExecutable, sleep, which } from "./proc.ts";
+import { ompExecutable, opencodeExecutable, sleep, which } from "./proc.ts";
 
 export const LABEL = "com.genericjam.omp-portal";
 export const UNIT = "omp-portal-host.service";
@@ -30,8 +31,11 @@ const PASSED = [
 	"PORTAL_PI_SESSIONS",
 	"PORTAL_PI_RUN",
 	"PORTAL_PI_RELAY",
+	"PORTAL_OPENCODE",
+	"PORTAL_OPENCODE_URL",
 	"PI_CODING_AGENT_DIR",
 	"PI_CODING_AGENT_SESSION_DIR",
+	"XDG_STATE_HOME",
 	"SHELL",
 ];
 
@@ -93,14 +97,19 @@ export function nativeOmp(path: string): boolean {
 /**
  * The program that runs `daemon.ts`: omp's binary when it is installed, by
  * the `omp` on the PATH (so an upgrade that moves the binary, a Homebrew
- * Cellar path, doesn't break the service); else the Bun running this; else
+ * Cellar path, doesn't break the service); else the Bun running this
+ * (opencode's binary, by the `opencode` on the PATH when that is it); else
  * Node: this one, or the `node` on the PATH. Throws when there is none new
  * enough.
  */
 export function launcher(): Launcher {
 	const omp = ompExecutable();
 	if (omp && nativeOmp(omp)) return { argv: [omp, DAEMON], bun: true };
-	if (process.versions.bun) return { argv: [process.execPath, DAEMON], bun: true };
+	if (process.versions.bun) {
+		const opencode = basename(process.execPath).startsWith("opencode") ? opencodeExecutable() : undefined;
+		const same = opencode !== undefined && realpathSync(opencode) === realpathSync(process.execPath);
+		return { argv: [same ? opencode : process.execPath, DAEMON], bun: true };
+	}
 	const node = basename(process.execPath).startsWith("node") ? process.execPath : which("node");
 	if (!node) throw new Error("The host needs omp, or Node 22.19 or later, on the PATH.");
 	const version = node === process.execPath ? process.version : nodeVersion(node);
@@ -115,7 +124,7 @@ function nodeVersion(node: string): string | undefined {
 	return r.status === 0 ? r.stdout.trim() : undefined;
 }
 
-/** The host's environment: this PATH, the pairing and the omp it uses, and the PORTAL_* settings now set. */
+/** The host's environment: this PATH, the pairing, the omp and opencode it uses, and the PORTAL_* settings now set. */
 export function hostEnv(bun: boolean): Record<string, string> {
 	const env: Record<string, string> = {
 		PATH: process.env.PATH ?? "/usr/bin:/bin",
@@ -125,6 +134,8 @@ export function hostEnv(bun: boolean): Record<string, string> {
 	};
 	const omp = ompExecutable();
 	if (omp) env.PORTAL_OMP = omp;
+	const opencode = opencodeExecutable();
+	if (opencode) env.PORTAL_OPENCODE = opencode;
 	for (const name of PASSED) {
 		const value = process.env[name];
 		if (value) env[name] = value;

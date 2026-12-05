@@ -29,16 +29,20 @@ export type NoticeKind = "done" | "input" | "agent";
 export const PLATFORMS: readonly Platform[] = ["android", "ios"];
 
 /** The coding agents this host serves. */
-export type AgentName = "omp" | "pi";
+export type AgentName = "omp" | "pi" | "opencode";
 
 /** A string shaped like an agent's name (`Directory.agent?/1`): what the phone may send. */
 export function isAgentName(agent: unknown): agent is string {
 	return typeof agent === "string" && /^[a-z][a-z0-9-]{0,15}$/.test(agent);
 }
 
-/** An omp session id: lowercase hex and dashes, never a leading dash (it can't read as an option). */
+/**
+ * A session id: omp's and pi's (UUIDs) and opencode's (`ses_…`): letters,
+ * digits, `_` and `-`, never a leading `-` or `_` (it can't read as an
+ * option), no `/`, `.` or glob characters (it can't name another file).
+ */
 export function isSid(sid: unknown): sid is string {
-	return typeof sid === "string" && /^[0-9a-f][0-9a-f-]{7,63}$/.test(sid);
+	return typeof sid === "string" && /^[0-9A-Za-z][0-9A-Za-z_-]{7,63}$/.test(sid);
 }
 
 // An absolute path, bounded, without control characters: the Mac starts a session in it.

@@ -1,0 +1,283 @@
+[
+  {
+    "id": "msg_2443c7dcc001qDhmJgfPEeiSol",
+    "time": {
+      "created": 1796441144948
+    },
+    "text": "hello there",
+    "type": "user"
+  },
+  {
+    "id": "msg_2443c7e7f0011uNjLAxyhmSWpy",
+    "time": {
+      "created": 1796441144962,
+      "firstToken": 1796441144976,
+      "streamed": 1796441145282,
+      "completed": 1796441145283
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+      "id": "scripted",
+      "providerID": "portal-test"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Echo: hello there"
+      }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+      "input": 10,
+      "output": 5,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    }
+  },
+  {
+    "id": "msg_2443c7fc4001F3zvvfm93k7Svv",
+    "time": {
+      "created": 1796441145284
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+  },
+  {
+    "id": "msg_2443cbb8b0015xFSySLn4zmnjk",
+    "time": {
+      "created": 1796441160596
+    },
+    "text": "long",
+    "type": "user"
+  },
+  {
+    "id": "msg_2443cbb96001u4OZFAA9I8yzDT",
+    "time": {
+      "created": 1796441160599,
+      "firstToken": 1796441160604,
+      "streamed": 1796441164193,
+      "completed": 1796441164194
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+      "id": "scripted",
+      "providerID": "portal-test"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+      }
+    ],
+    "finish": "error",
+    "error": {
+      "type": "aborted",
+      "message": "Step interrupted"
+    }
+  },
+  {
+    "id": "msg_2443cc9a3001KeZUHg7IdbK6Mw",
+    "time": {
+      "created": 1796441164195
+    },
+    "type": "idle",
+    "outcome": "interrupted"
+  },
+  {
+    "id": "msg_2443cf2bb001lCqSSEFirDu5CD",
+    "time": {
+      "created": 1796441174720
+    },
+    "text": "ask me",
+    "type": "user"
+  },
+  {
+    "id": "msg_2443cf2c3001v4uCrxuan7m8ye",
+    "time": {
+      "created": 1796441174725,
+      "firstToken": 1796441174730,
+      "streamed": 1796441174733,
+      "completed": 1796441181865
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+      "id": "scripted",
+      "providerID": "portal-test"
+    },
+    "content": [
+      {
+        "type": "tool",
+        "id": "call_1796441174728",
+        "name": "question",
+        "executed": false,
+        "state": {
+          "status": "completed",
+          "input": {
+            "questions": [
+              {
+                "header": "Color",
+                "question": "Pick a color",
+                "options": [
+                  {
+                    "label": "Red",
+                    "description": "warm"
+                  },
+                  {
+                    "label": "Blue",
+                    "description": "cool"
+                  }
+                ]
+              }
+            ]
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "User has answered your questions: \"Pick a color\"=\"Blue\". You can now continue with the user's answers in mind."
+            }
+          ],
+          "metadata": {
+            "answers": [
+              [
+                "Blue"
+              ]
+            ],
+            "truncated": false
+          }
+        },
+        "time": {
+          "created": 1796441174730,
+          "ran": 1796441174732,
+          "completed": 1796441181864
+        }
+      }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0,
+    "tokens": {
+      "input": 10,
+      "output": 5,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    }
+  },
+  {
+    "id": "msg_2443cfae5001EBt7GwoYSKC5IS",
+    "time": {
+      "created": 1796441181868
+    },
+    "text": "perm",
+    "type": "user"
+  },
+  {
+    "id": "msg_2443d0eae001UlcItK3jhrIO7S",
+    "time": {
+      "created": 1796441181872,
+      "firstToken": 1796441181875,
+      "streamed": 1796441181877,
+      "completed": 1796441188091
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+      "id": "scripted",
+      "providerID": "portal-test"
+    },
+    "content": [
+      {
+        "type": "tool",
+        "id": "call_1796441181873",
+        "name": "shell",
+        "executed": false,
+        "state": {
+          "status": "completed",
+          "input": {
+            "command": "echo portal-perm",
+            "description": "Echo a word"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "portal-perm\n"
+            }
+          ],
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 0
+          }
+        },
+        "time": {
+          "created": 1796441181875,
+          "ran": 1796441181877,
+          "completed": 1796441188088
+        }
+      }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0,
+    "tokens": {
+      "input": 10,
+      "output": 5,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    }
+  },
+  {
+    "id": "msg_2443d27010018yTL9iH0kBvYLk",
+    "time": {
+      "created": 1796441188098,
+      "firstToken": 1796441188102,
+      "streamed": 1796441188105,
+      "completed": 1796441188105
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+      "id": "scripted",
+      "providerID": "portal-test"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Tool answered: portal-perm\n"
+      }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0,
+    "tokens": {
+      "input": 10,
+      "output": 5,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    }
+  },
+  {
+    "id": "msg_2443d270c001M67gqcR1BEHD0c",
+    "time": {
+      "created": 1796441188108
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+  }
+]

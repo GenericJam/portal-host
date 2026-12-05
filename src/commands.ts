@@ -12,15 +12,16 @@ import { checkWords, pairLink } from "./directory.ts";
 import { hostOf, linkRelay } from "./link.ts";
 import { runningHost } from "./instance.ts";
 import { pushPlatforms, pushRelayUrl, shownRelay, tokensPath, loadTokens } from "./push.ts";
-import { qrLines } from "./qr.ts";
+import { opencodeInstalled } from "./opencode/api.ts";
+import { type Run, qrLines, qrRuns } from "./qr.ts";
 import { piExecutable, runJson, sleep, which } from "./proc.ts";
 import * as Service from "./service.ts";
 import { existsSync } from "node:fs";
 
 export interface Output {
 	lines: string[];
-	/** The pairing QR and, with `--text`, the code: shown on screen only. */
-	secret?: { qr: string[]; code?: string };
+	/** The pairing QR (as lines, and as runs of cells) and, with `--text`, the code: shown on screen only. */
+	secret?: { qr: string[]; runs: Run[][]; code?: string };
 	/** `collab.autoStart` was just turned on: the current session doesn't share itself yet. */
 	autoStartChanged?: boolean;
 }
@@ -152,24 +153,29 @@ export async function pair(opts: PairArgs, store: AutoStartStore | undefined): P
 	lines.push(`Pair the phone with ${config.name}: scan the code in Portal with [pair] (or with the phone's camera).`);
 	lines.push(`Relay: ${relays(config)}`);
 	lines.push(`Check words: ${checkWords(config.link, config.publicKey).join(" · ")} (the phone shows them before it pairs).`);
-	lines.push("Keep the code secret: it gives full control of this computer's shared omp and pi sessions.");
+	lines.push("Keep the code secret: it gives full control of this computer's shared omp, pi and opencode sessions.");
 	const auto = store ? await ensureAutoStart(store, true) : undefined;
 	if (auto) lines.push(...autoStartLines(auto));
 	if (piExecutable()) lines.push(PI_SHARES);
+	if (opencodeInstalled()) lines.push(OPENCODE_SHARES);
 	lines.push(
 		runningHost()
 			? "The host is running: it moves to a changed pairing within seconds."
 			: "Next: /portal host install (runs the host now and at every login), or /portal host start.",
 	);
+	const runs = qrRuns(code);
 	return {
 		lines,
-		secret: { qr: qrLines(code), code: opts.text ? code : undefined },
+		secret: { qr: qrLines(runs), runs, code: opts.text ? code : undefined },
 		autoStartChanged: auto !== undefined && auto.changed && auto.effective === WANTED,
 	};
 }
 
 const PI_SHARES =
 	"pi sessions share themselves with your phones while this computer is paired (Portal's pi extension: pi install git:github.com/GenericJam/portal-host).";
+
+const OPENCODE_SHARES =
+	"opencode's sessions are shared with your phones by the host, from opencode's background server (Portal's opencode plugin, for /portal and notify_phone: opencode plugin add github:GenericJam/portal-host).";
 
 async function rexRunning(): Promise<boolean> {
 	const rex = which(process.env.PORTAL_REX || "rex");
@@ -224,6 +230,7 @@ export async function status(store: AutoStartStore | undefined): Promise<Output>
 			lines.push(`omp's collab.autoStart: can't tell (${(e as Error).message}).`);
 		}
 	lines.push(piExecutable() ? PI_SHARES : "pi: not installed here.");
+	lines.push(opencodeInstalled() ? OPENCODE_SHARES : "opencode: not installed here.");
 	lines.push(
 		(await rexRunning())
 			? "Sessions a phone starts open in Rex."

@@ -7,7 +7,13 @@
  * itself: omp with an overlay that sets `collab.autoStart: control` (omp's
  * `--mode rpc` has no Collab), pi through this package's pi extension, which
  * shares every pi session while the computer is paired. Each word goes to
- * rex, omp or pi as its own argument, never through a shell on this side.
+ * rex, omp, pi or opencode as its own argument, never through a shell on this
+ * side.
+ *
+ * opencode is different: its background server runs every session, so the
+ * session starts there (`Launch.open`: the bridge opens its room, and sends a
+ * new one's first message), and a Rex tab, when Rex runs, only shows it
+ * (`opencode <cwd> --session <id>`); without Rex nothing else runs.
  *
  * In Rex the session opens in a new tab of the Rex session `portal` (made when
  * there is none), without taking the focus, with the login shell's
@@ -20,7 +26,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { AgentName } from "./directory.ts";
 import type { Result } from "./omp.ts";
-import { childEnv, field, ompExecutable, piExecutable, runJson, which } from "./proc.ts";
+import { childEnv, field, ompExecutable, opencodeExecutable, piExecutable, runJson, which } from "./proc.ts";
 import { type Child, spawnTerminal } from "./pty.ts";
 import { basename, clip } from "./text.ts";
 
@@ -60,6 +66,11 @@ export interface Launch {
 	args(req: StartRequest): string[];
 	/** Runs before each start (omp's overlay file). */
 	prepare?(): Result<undefined>;
+	/**
+	 * Starts the session without a process of its own (opencode's server runs
+	 * it): the request as the Rex tab shows it (opencode's session id).
+	 */
+	open?(req: StartRequest): Promise<Result<StartRequest>>;
 }
 
 /** omp's arguments: resume `sid`, or start it new with its first message after `--`. */
@@ -96,6 +107,28 @@ export const piLaunch: Launch = {
 	missing: "pi isn't on the PATH (or set $PORTAL_PI to it).",
 	args: piArgs,
 };
+
+/** opencode's arguments: its TUI on the session in its folder (the server runs it already). */
+export function opencodeArgs(req: StartRequest): string[] {
+	return [req.cwd, "--session", req.sid];
+}
+
+/**
+ * opencode: `open` resumes (`text` absent) or creates the session through its
+ * server, and answers opencode's id for it.
+ */
+export function opencodeLaunch(open: (req: StartRequest) => Promise<Result<string>>): Launch {
+	return {
+		command: () => process.env.PORTAL_OPENCODE || "opencode",
+		executable: opencodeExecutable,
+		missing: "opencode isn't on the PATH (or set $PORTAL_OPENCODE to it).",
+		args: opencodeArgs,
+		async open(req) {
+			const sid = await open(req);
+			return sid.ok ? { ok: true, value: { ...req, sid: sid.value } } : sid;
+		},
+	};
+}
 
 /** The tab's name: the title's first line, else the folder; never starting with a dash, short. */
 export function label(title: string | null, cwd: string, agent: AgentName = "omp"): string {
@@ -236,11 +269,22 @@ export function createRunner(deps: RunnerDeps): Runner {
 			if (!launch) return { ok: false, error: `This computer can't start ${req.agent} sessions.` };
 			const prepared = launch.prepare?.();
 			if (prepared && !prepared.ok) return prepared;
+			const opened = launch.open ? await launch.open(req) : undefined;
+			if (opened && !opened.ok) return opened;
 			const cmd = findRex();
 			// Rex only when a server answers: rex never starts one from here.
 			const ls = cmd ? await rex(cmd, ["ls", "--json"]) : undefined;
-			if (cmd && ls?.ok) return inRex(cmd, field(ls.json, "sessions"), req, launch);
-			return inHeadless(req, launch);
+			if (!opened) {
+				if (cmd && ls?.ok) return inRex(cmd, field(ls.json, "sessions"), req, launch);
+				return inHeadless(req, launch);
+			}
+			// Started already: a Rex tab that can't open leaves it running.
+			if (cmd && ls?.ok && launch.executable()) {
+				const tab = await inRex(cmd, field(ls.json, "sessions"), opened.value, launch);
+				if (tab.ok) return tab;
+				deps.log("warn", `Portal host: no Rex tab for the ${req.agent} session ${opened.value.sid}: ${tab.error}`);
+			}
+			return { ok: true, value: "headless" };
 		},
 		stopAll() {
 			for (const [sid, child] of headless) {

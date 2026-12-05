@@ -54,7 +54,8 @@ export PORTAL_PI_RELAY="ws://localhost:$relay_port"
 export PORTAL_REX=/nonexistent/rex
 export PORTAL_PUSH_RELAY=off
 export SHELL=/bin/sh
-unset PI_CODING_AGENT_DIR PI_CODING_AGENT_SESSION_DIR PORTAL_PI_SESSIONS BUN_BE_BUN
+export PORTAL_OPENCODE=/nonexistent/opencode
+unset PI_CODING_AGENT_DIR PI_CODING_AGENT_SESSION_DIR PORTAL_PI_SESSIONS BUN_BE_BUN PORTAL_OPENCODE_URL XDG_STATE_HOME
 
 echo "== pi install (this package and the stand-in model)"
 HOME="$h" "$pi" install "$root" >"$t/install.log" 2>&1 || { cat "$t/install.log"; exit 1; }
