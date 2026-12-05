@@ -10,7 +10,8 @@ import { join } from "node:path";
 import type { Json, PiEntry, UI } from "../src/pi/api.ts";
 import { CollabHost, PROTO, type Session } from "../src/pi/collab.ts";
 import { hostLink, listHosts, publish, registryDir } from "../src/pi/registry.ts";
-import { CHUNK_BYTES, MAX_ITEM, chunks, compactionEvent, entries, entry, toolEvent } from "../src/pi/translate.ts";
+import { createPiExtension } from "../src/pi/extension.ts";
+import { CHUNK_BYTES, MAX_ITEM, capEvent, chunks, compactionEvent, entries, entry } from "../src/pi/translate.ts";
 import { NO, type Question, YES, wrapDialogs } from "../src/pi/ui.ts";
 import { b64 } from "../src/text.ts";
 import { decode, encode } from "../src/wire.ts";
@@ -76,8 +77,11 @@ describe("pi entries as omp's", () => {
 		);
 		expect(JSON.stringify(message).length).toBeLessThan(10_000);
 		expect(message).toMatchObject({ type: "message", message: { role: "toolResult", toolCallId: "t" } });
-		const tool = toolEvent({ type: "tool_execution_update", toolCallId: "t", toolName: "bash", args: {}, partialResult: big });
+		const tool = capEvent({ type: "tool_execution_update", toolCallId: "t", toolName: "bash", args: {}, partialResult: big });
 		expect(JSON.stringify(tool).length).toBeLessThan(10_000);
+		const update = capEvent({ type: "message_update", message: { role: "assistant", content: [{ type: "text", text: big }] } });
+		expect(update).toMatchObject({ type: "message_update", message: { role: "assistant" } });
+		expect(JSON.stringify(update).length).toBeLessThan(10_000);
 	});
 
 	test("pi's compaction events are omp's auto_compaction ones", () => {
@@ -174,6 +178,20 @@ describe("dialogs raced against the phones", () => {
 		expect(p.asked[0].withdrawn).toBe(true);
 		// A late phone answer changes nothing.
 		p.asked[0].answer("late");
+	});
+
+	test("long options reach the phones clipped and distinct, and map back to the originals", async () => {
+		const t = terminal();
+		const p = phones();
+		wrapDialogs(t.ui, p.ask);
+		const long = "z".repeat(5000);
+		const picked = t.ui.select("t".repeat(10_000), [`${long}1`, `${long}2`, "short"]);
+		const q = p.asked[0].question as { title: string; options: string[] };
+		expect(q.title.length).toBeLessThanOrEqual(2000);
+		expect(new Set(q.options).size).toBe(3);
+		for (const o of q.options) expect(o.length).toBeLessThanOrEqual(500);
+		p.asked[0].answer(q.options[1]);
+		expect(await picked).toBe(`${long}2`);
 	});
 
 	test("wrapping twice wraps once", async () => {
@@ -388,5 +406,59 @@ describe("the Collab host", () => {
 		w.host.stop("the session ended");
 		await waitFor(() => g.of("bye").length > 0);
 		expect(g.of("bye")).toEqual([{ t: "bye", reason: "the session ended" }]);
+	});
+});
+
+describe("the pi extension", () => {
+	test("a paired pi session publishes itself; only a dialog no phone can answer counts as waiting; shutdown unpublishes", async () => {
+		const handlers = new Map<string, Array<(event: Json, ctx: unknown) => unknown>>();
+		const pi = {
+			on: (name: string, h: (event: Json, ctx: unknown) => unknown) => handlers.set(name, [...(handlers.get(name) ?? []), h]),
+			registerCommand() {},
+			registerTool() {},
+			registerEntryRenderer() {},
+			appendEntry() {},
+			sendUserMessage() {},
+			getSessionName: () => "pi work",
+			getThinkingLevel: () => "off",
+		};
+		const t = terminal();
+		const ctx = {
+			ui: t.ui,
+			mode: "tui",
+			hasUI: true,
+			cwd: "/w",
+			model: undefined,
+			sessionManager: {
+				getSessionId: () => "01a2432a-aa63-7600-831a-f75f26055429",
+				getSessionFile: () => undefined,
+				getSessionName: () => "pi work",
+				getCwd: () => "/w",
+				getHeader: () => ({ type: "session", id: "01a2432a-aa63-7600-831a-f75f26055429", timestamp: at, cwd: "/w" }),
+				getBranch: () => [],
+			},
+			isIdle: () => true,
+			abort() {},
+			hasPendingMessages: () => false,
+			getContextUsage: () => undefined,
+		};
+		const fire = async (name: string, event: Json = {}) => {
+			for (const h of handlers.get(name) ?? []) await h({ type: name, ...event }, ctx);
+		};
+		await createPiExtension({ paired: () => true })(pi as never);
+		await fire("session_start", { reason: "startup" });
+		const mine = async () => (await listHosts()).find(h => h.sessionId === ctx.sessionManager.getSessionId());
+		expect(await mine()).toMatchObject({ agent: "pi", sessionName: "pi work", inputRequired: false });
+
+		// pi's editor can't be dismissed when a phone answers it: its prompt events say nothing.
+		await fire("ui_prompt_start", { kind: "editor" });
+		expect((await mine())?.inputRequired).toBe(false);
+		await fire("ui_prompt_start", { kind: "custom" });
+		expect((await mine())?.inputRequired).toBe(true);
+		await fire("ui_prompt_end", { kind: "custom" });
+		expect((await mine())?.inputRequired).toBe(false);
+
+		await fire("session_shutdown", { reason: "quit" });
+		expect(await mine()).toBeUndefined();
 	});
 });

@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { ensureConfig } from "../src/config.ts";
 import { Host } from "../src/host.ts";
 import { type SocketEvent, openHostSocket } from "../src/socket.ts";
-import { known, newest } from "../src/sessions.ts";
+import { known, newest, ompSessionsDir, piSessionsDir } from "../src/sessions.ts";
 import { startRelay } from "./support/relay.ts";
 
 /** Polls `check` until it holds: these tests run over real sockets and files, with no event to await. */
@@ -179,6 +179,21 @@ describe("saved sessions", () => {
 		expect(catalog.size).toBe(3);
 		expect(known(SIDS[0], root)).toBe(true);
 		expect(known("bbbbbbbb-0000-4000-8000-000000000001", root)).toBe(false);
+	});
+
+	test("PI_CODING_AGENT_DIR is omp's and pi's: one directory for both, each keeping its own files", () => {
+		const saved = { omp: process.env.PORTAL_OMP_SESSIONS, pi: process.env.PORTAL_PI_SESSIONS };
+		delete process.env.PORTAL_OMP_SESSIONS;
+		delete process.env.PORTAL_PI_SESSIONS;
+		process.env.PI_CODING_AGENT_DIR = "/agents/dir";
+		try {
+			expect(ompSessionsDir()).toBe("/agents/dir/sessions");
+			expect(piSessionsDir()).toBe("/agents/dir/sessions");
+		} finally {
+			delete process.env.PI_CODING_AGENT_DIR;
+			process.env.PORTAL_OMP_SESSIONS = saved.omp;
+			process.env.PORTAL_PI_SESSIONS = saved.pi;
+		}
 	});
 
 	test("pi's: the last session_info names it, past the first 64 KiB too; omp and pi in one directory each keep their own", () => {

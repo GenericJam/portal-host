@@ -42,12 +42,11 @@ function tooBig(what: string): Array<{ type: "text"; text: string }> {
 	return [{ type: "text", text: `(${what} is too big to show here)` }];
 }
 
-/** A message for the wire: user, assistant and tool results only; one too big keeps its shape, not its content. */
+/** A message for the wire: user, assistant and tool results only. */
 export function wireMessage(message: unknown): Json | undefined {
 	if (!message || typeof message !== "object") return undefined;
 	const m = message as Json;
-	if (typeof m.role !== "string" || !Object.hasOwn(ROLES, m.role)) return undefined;
-	return size(m) > MAX_ITEM ? { ...m, content: tooBig("this message") } : m;
+	return typeof m.role === "string" && Object.hasOwn(ROLES, m.role) ? m : undefined;
 }
 
 /** The entry omp's guest renders for a pi entry, or undefined for one it wouldn't show. */
@@ -57,7 +56,12 @@ export function entry(e: PiEntry): Json | undefined {
 			const m = e.message as Json | undefined;
 			if (m?.role === "bashExecution") return bashAside(e, m);
 			const message = wireMessage(m);
-			return message ? { ...base(e), type: "message", message } : undefined;
+			if (!message) return undefined;
+			return {
+				...base(e),
+				type: "message",
+				message: size(message) > MAX_ITEM ? { ...message, content: tooBig("this message") } : message,
+			};
 		}
 		case "model_change": {
 			const { provider, modelId } = e;
@@ -114,9 +118,15 @@ export function chunks(items: Json[]): Json[][] {
 	return out;
 }
 
-/** A tool event whose result or partial result is too big keeps its shape, not its content. */
-export function toolEvent(event: Json): Json {
+/**
+ * An event as it goes out (checked then, not for every streamed token): one
+ * too big for a frame keeps its shape, not its content.
+ */
+export function capEvent(event: Json): Json {
 	if (size(event) <= MAX_ITEM) return event;
+	if (event.message && typeof event.message === "object") {
+		return { ...event, message: { ...(event.message as Json), content: tooBig("this message") } };
+	}
 	if ("partialResult" in event) return { ...event, partialResult: { content: tooBig("this output") }, args: {} };
 	if ("result" in event) return { ...event, result: { content: tooBig("this result") }, args: {} };
 	return { ...event, args: {} };

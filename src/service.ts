@@ -7,7 +7,7 @@
  * ones the omp-only package used, so installing again replaces its service.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { configPath } from "./config.ts";
@@ -69,14 +69,37 @@ export interface Launcher {
 }
 
 /**
- * The program that runs `daemon.ts`: omp when it is installed, by the `omp`
- * on the PATH (so an upgrade that moves the binary, a Homebrew Cellar path,
- * doesn't break the service); else the Bun running this; else Node: this
- * one, or the `node` on the PATH. Throws when there is none new enough.
+ * An omp that runs `daemon.ts` with `BUN_BE_BUN=1`: omp's compiled binary
+ * (the same file as the omp running this, or no `#!` script: omp's npm
+ * package puts `dist/cli.js`, a Bun script, on the PATH, which would run
+ * omp's own CLI instead).
+ */
+export function nativeOmp(path: string): boolean {
+	try {
+		const real = realpathSync(path);
+		if (real === realpathSync(process.execPath)) return true;
+		const fd = openSync(real, "r");
+		try {
+			const head = Buffer.alloc(2);
+			return readSync(fd, head, 0, 2, 0) === 2 && head.toString("latin1") !== "#!";
+		} finally {
+			closeSync(fd);
+		}
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * The program that runs `daemon.ts`: omp's binary when it is installed, by
+ * the `omp` on the PATH (so an upgrade that moves the binary, a Homebrew
+ * Cellar path, doesn't break the service); else the Bun running this; else
+ * Node: this one, or the `node` on the PATH. Throws when there is none new
+ * enough.
  */
 export function launcher(): Launcher {
 	const omp = ompExecutable();
-	if (omp) return { argv: [omp, DAEMON], bun: true };
+	if (omp && nativeOmp(omp)) return { argv: [omp, DAEMON], bun: true };
 	if (process.versions.bun) return { argv: [process.execPath, DAEMON], bun: true };
 	const node = basename(process.execPath).startsWith("node") ? process.execPath : which("node");
 	if (!node) throw new Error("The host needs omp, or Node 22.19 or later, on the PATH.");

@@ -4,6 +4,7 @@ import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnScript } from "../src/pty.ts";
+import { launcher } from "../src/service.ts";
 import { OVERLAY, type StartRequest, createRunner, label, ompArgs, ompLaunch, piArgs, piLaunch } from "../src/runner.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "omp-portal-runner-"));
@@ -142,5 +143,24 @@ describe("a terminal under Node (script)", () => {
 		const held = spawnScript(["/bin/sh", "-c", "sleep 30"], dir, { PATH: process.env.PATH ?? "/usr/bin:/bin" });
 		held.kill();
 		expect(await held.exited).not.toBe(0);
+	});
+});
+
+describe("the login service's program", () => {
+	test("omp's binary runs the daemon; an omp that is a Bun script (omp's npm package) doesn't: the Bun running this does", () => {
+		const script = join(dir, "omp-script");
+		writeFileSync(script, "#!/usr/bin/env bun\nconsole.log('omp cli')\n");
+		chmodSync(script, 0o755);
+		const binary = join(dir, "omp-binary");
+		writeFileSync(binary, Buffer.from([0xcf, 0xfa, 0xed, 0xfe, 0, 0]));
+		chmodSync(binary, 0o755);
+		try {
+			process.env.PORTAL_OMP = script;
+			expect(launcher().argv[0]).toBe(process.execPath);
+			process.env.PORTAL_OMP = binary;
+			expect(launcher()).toMatchObject({ argv: [binary, expect.stringMatching(/src\/daemon\.ts$/)], bun: true });
+		} finally {
+			process.env.PORTAL_OMP = "/nonexistent/omp";
+		}
 	});
 });

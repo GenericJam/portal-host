@@ -26,7 +26,7 @@ import { type Link, formatLink } from "../link.ts";
 import { type HostSocket, type SocketEvent, type SocketFactory, openHostSocket } from "../socket.ts";
 import { b64, clean, unb64 } from "../text.ts";
 import type { Json, PiEntry } from "./api.ts";
-import { chunks, entries, entry as translate } from "./translate.ts";
+import { capEvent, chunks, entries, entry as translate } from "./translate.ts";
 import type { Ask, Question } from "./ui.ts";
 
 export const PROTO = 3;
@@ -323,7 +323,7 @@ export class CollabHost {
 		if (event.type === "tool_execution_end") this.#throttled.delete(`tool:${String(event.toolCallId)}`);
 		if (event.type === "message_end") this.#throttled.delete("message");
 		this.#flushThrottled();
-		this.#send({ t: "event", event });
+		this.#send({ t: "event", event: capEvent(event) });
 	}
 
 	#scheduleUpdates() {
@@ -344,7 +344,7 @@ export class CollabHost {
 		this.#lastUpdate = performance.now();
 		// A relay that can't keep up gets the next update, which carries everything so far.
 		if ((this.#socket?.buffered() ?? 0) > MAX_UNSENT) return;
-		for (const event of held) this.#send({ t: "event", event });
+		for (const event of held) this.#send({ t: "event", event: capEvent(event) });
 	}
 
 	/** Asks the writable guests a question (`ui.ts`). */

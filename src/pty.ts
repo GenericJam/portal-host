@@ -26,7 +26,8 @@ export interface Child {
 	kill(signal?: NodeJS.Signals): void;
 }
 
-const SIZED = `stty cols ${COLS} rows ${ROWS} 2>/dev/null; exec "$0" "$@"`;
+// Linux's `script` runs its command line with `$SHELL`, which is `sh` here: the program gets the user's back.
+const SIZED = `stty cols ${COLS} rows ${ROWS} 2>/dev/null; SHELL=$PORTAL_PTY_SHELL; export SHELL; unset PORTAL_PTY_SHELL; exec "$0" "$@"`;
 
 // Runs its arguments (`script …`) with a pipe for stdin that stays open and silent until they end.
 const HOLD_STDIN = `sh -c 'echo $$; exec sleep 2147483647' | { read p; "$@"; c=$?; kill "$p" 2>/dev/null; exit $c; }`;
@@ -64,7 +65,12 @@ export function spawnTerminal(argv: string[], cwd: string, env: Record<string, s
 
 /** `spawnTerminal` with `script(1)`, as under Node. */
 export function spawnScript(argv: string[], cwd: string, env: Record<string, string>): Child {
-	const child = spawn("sh", ["-c", HOLD_STDIN, "sh", ...scriptArgv(argv)], { cwd, env, stdio: "ignore", detached: true });
+	const child = spawn("sh", ["-c", HOLD_STDIN, "sh", ...scriptArgv(argv)], {
+		cwd,
+		env: { ...env, SHELL: "/bin/sh", PORTAL_PTY_SHELL: env.SHELL ?? "/bin/sh" },
+		stdio: "ignore",
+		detached: true,
+	});
 	const { promise, resolve } = Promise.withResolvers<number>();
 	child.on("error", () => resolve(127));
 	child.on("close", code => resolve(code ?? 1));

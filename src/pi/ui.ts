@@ -11,10 +11,11 @@
  * abort signal, so when a phone answers one it stays open in the terminal
  * until closed there (its answer is then ignored).
  */
+import { clip } from "../text.ts";
 import type { DialogOptions, UI } from "./api.ts";
 
 export type Question =
-	{ kind: "select"; title: string; options: string[]; approval?: boolean } | { kind: "editor"; title: string; prefill?: string };
+	{ kind: "select"; title: string; options: string[]; approval?: boolean } | { kind: "editor"; title: string };
 
 /**
  * Puts a question to the phones: `answered` gets a phone's answer (undefined
@@ -24,6 +25,21 @@ export type Ask = (question: Question, answered: (value: string | undefined) => 
 
 export const YES = "Yes";
 export const NO = "No";
+// What one question may take, as Portal's guest shows it (50 options at most): far below a relay frame.
+const MAX_TITLE = 2000;
+const MAX_OPTION = 500;
+const MAX_OPTIONS = 50;
+
+/** The options as the phones get them: clipped, distinct, the first 50; each maps back to its original. */
+export function shownOptions(options: string[]): string[] {
+	const shown: string[] = [];
+	for (const option of options.slice(0, MAX_OPTIONS)) {
+		let text = clip(option, MAX_OPTION);
+		for (let n = 2; shown.includes(text); n++) text = `${clip(option, MAX_OPTION - 6)} (${n})`;
+		shown.push(text);
+	}
+	return shown;
+}
 
 const WRAPPED = Symbol.for("portal-host.ui-wrapped");
 
@@ -59,18 +75,20 @@ export function wrapDialogs(ui: UI, ask: Ask): () => void {
 	if (marked[WRAPPED]) return () => {};
 	const original: Dialogs = { select: ui.select, confirm: ui.confirm, input: ui.input, editor: ui.editor };
 	const wrapped: Dialogs = {
-		select: (title: string, options: string[], opts?: DialogOptions) =>
-			race(
+		select: (title: string, options: string[], opts?: DialogOptions) => {
+			const shown = shownOptions(options);
+			return race(
 				ask,
-				{ kind: "select", title, options },
+				{ kind: "select", title: clip(title, MAX_TITLE), options: shown },
 				signal => original.select.call(ui, title, options, { ...opts, signal }),
-				value => (value !== undefined && options.includes(value) ? value : undefined),
+				value => (value === undefined || !shown.includes(value) ? undefined : options[shown.indexOf(value)]),
 				opts?.signal,
-			),
+			);
+		},
 		confirm: (title: string, message: string, opts?: DialogOptions) =>
 			race(
 				ask,
-				{ kind: "select", title: message ? `${title}\n${message}` : title, options: [YES, NO], approval: true },
+				{ kind: "select", title: clip(message ? `${title}\n${message}` : title, MAX_TITLE), options: [YES, NO], approval: true },
 				signal => original.confirm.call(ui, title, message, { ...opts, signal }),
 				value => value === YES,
 				opts?.signal,
@@ -78,7 +96,7 @@ export function wrapDialogs(ui: UI, ask: Ask): () => void {
 		input: (title: string, placeholder?: string, opts?: DialogOptions) =>
 			race(
 				ask,
-				{ kind: "editor", title },
+				{ kind: "editor", title: clip(title, MAX_TITLE) },
 				signal => original.input.call(ui, title, placeholder, { ...opts, signal }),
 				value => value,
 				opts?.signal,
@@ -86,7 +104,7 @@ export function wrapDialogs(ui: UI, ask: Ask): () => void {
 		editor: (title: string, prefill?: string) =>
 			race(
 				ask,
-				{ kind: "editor", title, ...(prefill === undefined ? {} : { prefill }) },
+				{ kind: "editor", title: clip(title, MAX_TITLE) },
 				() => original.editor.call(ui, title, prefill),
 				value => value,
 			),

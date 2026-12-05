@@ -10,11 +10,12 @@
  * looked for in the last 64 KiB too. A session without a title shows its first
  * user message.
  *
- * omp's sessions are in `$PORTAL_OMP_SESSIONS`, else `~/.omp/agent/sessions`;
- * pi's in `$PORTAL_PI_SESSIONS`, else pi's own `$PI_CODING_AGENT_SESSION_DIR`,
- * its `sessionDir` setting, or `<agent dir>/sessions`, the agent dir being
- * `$PI_CODING_AGENT_DIR` or `~/.pi/agent` (that variable is pi's: omp's own
- * sessions stay where omp keeps them by default).
+ * omp's sessions are in `$PORTAL_OMP_SESSIONS`, else
+ * `$PI_CODING_AGENT_DIR/sessions`, else `~/.omp/agent/sessions`; pi's in
+ * `$PORTAL_PI_SESSIONS`, else pi's own `$PI_CODING_AGENT_SESSION_DIR`, its
+ * `sessionDir` setting, or `<agent dir>/sessions`, the agent dir being
+ * `$PI_CODING_AGENT_DIR` or `~/.pi/agent`. Both agents read that variable, so
+ * with it set they share one directory, and each keeps its own files.
  */
 import { closeSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -45,11 +46,13 @@ export interface FolderUse {
 /** What each file read held, by path, with the mtime it was read at. */
 export type Catalog = Map<string, { mtime: number; entry: Entry | undefined }>;
 
-export function ompSessionsDir(): string {
-	return process.env.PORTAL_OMP_SESSIONS || join(homedir(), ".omp", "agent", "sessions");
-}
-
 const expandHome = (path: string) => (path === "~" || path.startsWith("~/") ? join(homedir(), path.slice(1)) : path);
+
+export function ompSessionsDir(): string {
+	if (process.env.PORTAL_OMP_SESSIONS) return process.env.PORTAL_OMP_SESSIONS;
+	if (process.env.PI_CODING_AGENT_DIR) return join(expandHome(process.env.PI_CODING_AGENT_DIR), "sessions");
+	return join(homedir(), ".omp", "agent", "sessions");
+}
 
 /** pi's agent directory: `$PI_CODING_AGENT_DIR`, else `~/.pi/agent`. */
 export function piAgentDir(): string {

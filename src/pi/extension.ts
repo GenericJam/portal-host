@@ -20,7 +20,7 @@ import { graphemes } from "../text.ts";
 import type { Component, Context, ExtensionAPI, Json, TypeBox } from "./api.ts";
 import { CollabHost } from "./collab.ts";
 import { type Published, publish } from "./registry.ts";
-import { compactionEvent, toolEvent, wireMessage } from "./translate.ts";
+import { compactionEvent, wireMessage } from "./translate.ts";
 import { wrapDialogs } from "./ui.ts";
 
 const CLI = join(import.meta.dirname, "..", "cli.ts");
@@ -199,7 +199,7 @@ export function createPiExtension(deps: PiExtensionDeps = {}) {
 		for (const name of ["tool_execution_start", "tool_execution_update", "tool_execution_end"] as const) {
 			on(name, (s, e) => {
 				const { type: _type, ...fields } = e;
-				s.host.event(toolEvent({ type: name, ...fields }));
+				s.host.event({ type: name, ...fields });
 			});
 		}
 		for (const name of ["session_before_compact", "session_compact", "session_compact_failed"] as const) {
@@ -216,8 +216,9 @@ export function createPiExtension(deps: PiExtensionDeps = {}) {
 				s.host.stateSoon();
 			});
 		}
-		on("ui_prompt_start", s => s.prompting(1));
-		on("ui_prompt_end", s => s.prompting(-1));
+		// The other dialogs are raced against the phones, whose questions `host.asking` counts.
+		on("ui_prompt_start", (s, e) => e.kind === "custom" && s.prompting(1));
+		on("ui_prompt_end", (s, e) => e.kind === "custom" && s.prompting(-1));
 	};
 }
 
