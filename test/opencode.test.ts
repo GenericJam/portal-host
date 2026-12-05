@@ -6,7 +6,7 @@
  * and a localhost relay.
  */
 import { afterEach, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureConfig } from "../src/config.ts";
 import { isSid } from "../src/directory.ts";
@@ -30,6 +30,7 @@ import {
 import { PROTO } from "../src/pi/collab.ts";
 import { entries as wire } from "../src/pi/translate.ts";
 import { addToken, saveTokens, tokensPath } from "../src/push.ts";
+import { goneDaemon, servicePath } from "../src/service.ts";
 import { known } from "../src/sessions.ts";
 import { b64 } from "../src/text.ts";
 import { decode, encode } from "../src/wire.ts";
@@ -302,6 +303,21 @@ describe("session ids", () => {
 		expect(known("ses_Xyz12345", root)).toBe(false);
 		writeFileSync(join(root, "p", "2026-12-04T14-40-36-231Z_ses_Xyz12345.jsonl"), "");
 		expect(known("ses_Xyz12345", root)).toBe(true);
+	});
+});
+
+describe("a login service left on a removed copy", () => {
+	test("named when the daemon.ts it runs is gone (an opencode plugin update), not while it is there", () => {
+		const path = servicePath();
+		if (!path) return;
+		mkdirSync(join(path, ".."), { recursive: true });
+		cleanups.push(() => rmSync(path, { force: true }));
+		const old = join(process.env.HOME!, "cache", "1796442929048", "portal-host", "src", "daemon.ts");
+		writeFileSync(path, `<array>\n    <string>/usr/bin/node</string>\n    <string>${old}</string>\n  </array>`);
+		expect(goneDaemon()).toBe(old);
+		mkdirSync(join(old, ".."), { recursive: true });
+		writeFileSync(old, "");
+		expect(goneDaemon()).toBeUndefined();
 	});
 });
 

@@ -1,6 +1,6 @@
 # portal-host: notes for agents
 
-The computer side of [Portal](https://github.com/GenericJam/portal), one package for two agents:
+The computer side of [Portal](https://github.com/GenericJam/portal), one package for three agents:
 
 - an omp plugin (`package.json#omp.extensions`: `src/extension.ts`): `/portal`, `notify_phone`, keeping omp's
   `collab.autoStart` on; omp's own Collab shares omp sessions;
@@ -9,9 +9,17 @@ The computer side of [Portal](https://github.com/GenericJam/portal), one package
   `wss://relay.genericjam.com`, `src/pi/translate.ts` makes pi's entries and events omp's, `src/pi/ui.ts` races pi's
   dialogs against the phones, `src/pi/registry.ts` publishes live pi sessions to the host (owner-only directory, Unix
   socket; links never on disk);
-- the directory host (`src/daemon.ts`, `src/host.ts`), one for both: `src/agents.ts` lists each installed agent's
-  sessions (omp through its CLI, pi through the registry), `src/runner.ts` starts either (Rex, or headless in a
-  pseudo-terminal: `src/pty.ts`).
+- an opencode plugin (OpenCode 2; `package.json#exports`: `.` is `src/opencode/plugin.ts`, the server part with
+  `notify_phone`; `./tui` is `src/opencode/tui.tsx`, the terminal part with `/portal` and the QR in a dialog, Solid JSX
+  that opencode compiles: `tsconfig.json` has `jsx: preserve`, `src/opencode/plugin-api.ts` declares the API and the
+  elements). opencode's sessions need nothing inside opencode: OpenCode 2's one background server per user runs them
+  all, and the directory host bridges its HTTP API and event stream (`src/opencode/api.ts`), hosting each session's
+  room itself (`src/opencode/bridge.ts`, with `CollabHost`; `src/opencode/translate.ts` makes opencode's messages,
+  events, permission requests and forms omp's). The server's password stays in memory;
+- the directory host (`src/daemon.ts`, `src/host.ts`), one for all three: `src/agents.ts` lists each installed agent's
+  sessions (omp through its CLI, pi through the registry, opencode through the bridge, whose saved sessions come from
+  its server: `Agent.saved`), `src/runner.ts` starts any of them (Rex, or headless in a pseudo-terminal: `src/pty.ts`;
+  opencode's in its server: `Launch.open`).
 
 omp loads only `omp.extensions` when both manifests exist; pi only reads `pi`. The host is a port of the Elixir host in
 the portal repo (`lib/mix/portal/*.ex`, `lib/portal/collab/{directory,link,wire,socket}.ex`); each module's doc names its
@@ -48,7 +56,13 @@ The shared test vectors prove it:
   Portal's clients resume a saved pi session, join it (`Portal.Collab.Session`), prompt, abort and answer a confirm,
   then start a new pi session.
 
-Both need Elixir and both checkouts (portal-relay is private), so they are local checks, not CI: run them after any
+- `test/interop/run-opencode.sh [portal checkout] [portal-relay checkout]` installs OpenCode 2 from npm into a
+  temporary prefix, runs an isolated `opencode serve` (its own password, database and XDG directories) with a stand-in
+  model (`test/interop/opencode-fake.ts`), the host under Node, and has Portal's clients resume a saved opencode session,
+  join it, stream, steer, abort, answer a permission and a question, see a question answered through the API
+  withdrawn, then start a new one. `test/fixtures/opencode/` holds messages and events recorded from a real run.
+
+All need Elixir and both checkouts (portal-relay is private), so they are local checks, not CI: run them after any
 change to the host, the pi extension or the protocol.
 
 ## Checks
@@ -71,10 +85,12 @@ relay or a public Collab relay.
   file, a registry file or a commit. The QR is shown in an overlay only; `--text` is the only way to print the code.
 - The extensions run inside the user's agent: no work at load beyond reading a few small files, no timers before
   `session_start`.
-- The agents' extension APIs are declared here (`src/omp-api.ts`, `src/pi/api.ts`; the parts used): the package
+- The agents' extension APIs are declared here (`src/omp-api.ts`, `src/pi/api.ts`, `src/opencode/plugin-api.ts`;
+  the parts used): the package
   depends on neither agent's package. pi hands its extensions `typebox`, imported only inside pi.
-- Users install with `omp plugin install github:GenericJam/portal-host` and
-  `pi install git:github.com/GenericJam/portal-host`: keep both manifests, and keep runtime dependencies to a minimum
+- Users install with `omp plugin install github:GenericJam/portal-host`,
+  `pi install git:github.com/GenericJam/portal-host` and `opencode plugin add github:GenericJam/portal-host#main`: keep
+  the three manifests (`omp`, `pi`, `exports`), and keep runtime dependencies to a minimum
   (one today: `qrcode-generator`).
 - The login service keeps the omp-only plugin's names (`com.genericjam.omp-portal`, `omp-portal-host.service`, the pid
   file), so an install replaces the old service instead of running a second host.

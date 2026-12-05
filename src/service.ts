@@ -8,7 +8,7 @@
  * ones the omp-only package used, so installing again replaces its service.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { configPath } from "./config.ts";
@@ -265,6 +265,24 @@ export async function bootstrapAgent(
 export function installed(): boolean {
 	const path = servicePath();
 	return path !== undefined && existsSync(path);
+}
+
+/**
+ * The `daemon.ts` the installed service runs, when it is gone: an update that
+ * installs each version in a directory of its own (opencode's plugins) leaves
+ * the service on the old one. Undefined when it is there, or no service is.
+ */
+export function goneDaemon(): string | undefined {
+	const path = servicePath();
+	if (!path || !existsSync(path)) return undefined;
+	let text: string;
+	try {
+		text = readFileSync(path, "utf8");
+	} catch {
+		return undefined;
+	}
+	const daemon = /(\/[^<>"\n]*\/src\/daemon\.ts)/.exec(text)?.[1];
+	return daemon && !existsSync(daemon) ? daemon : undefined;
 }
 
 /** Writes and loads the service. Throws a sentence when it can't. */

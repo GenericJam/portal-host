@@ -125,9 +125,11 @@ function hostLine(): string {
 	const running = runningHost();
 	if (running?.kind === "elixir") return `Host: an Elixir mix portal.host (pid ${running.pid}) serves this pairing.`;
 	const service = Service.installed() ? `, at login (${Service.servicePath()})` : "";
+	const gone = Service.goneDaemon();
+	const stale = gone ? ` The login service runs ${gone}, which an update removed: run /portal host install.` : "";
 	return running
-		? `Host: running (pid ${running.pid})${service}.`
-		: `Host: not running${service}. Start it with /portal host start (or /portal host install).`;
+		? `Host: running (pid ${running.pid})${service}.${stale}`
+		: `Host: not running${service}. Start it with /portal host start (or /portal host install).${stale}`;
 }
 
 export async function pair(opts: PairArgs, store: AutoStartStore | undefined): Promise<Output> {

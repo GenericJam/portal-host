@@ -7,6 +7,7 @@
 import { cliStore } from "../autostart.ts";
 import { type Output, portal } from "../commands.ts";
 import { ompExecutable } from "../proc.ts";
+import { goneDaemon } from "../service.ts";
 import type { TuiContext, TuiPlugin } from "./plugin-api.ts";
 
 const DARK = "#000000";
@@ -62,6 +63,13 @@ function showSecret(ctx: TuiContext, secret: NonNullable<Output["secret"]>, all:
 const plugin: TuiPlugin = {
 	id: "portal.tui",
 	setup(ctx) {
+		// opencode installs each version of a plugin in a directory of its own: an update leaves the host on the old one.
+		if (goneDaemon()) {
+			ctx.ui.toast.show({
+				message: "Portal: the host's login service runs a copy of Portal an update removed: run /portal host install.",
+				variant: "warning",
+			});
+		}
 		ctx.keymap.layer(() => ({
 			mode: "global",
 			commands: [

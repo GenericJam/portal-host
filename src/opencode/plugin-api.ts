@@ -47,6 +47,9 @@ export interface TuiContext {
 			show(render: () => JSX.Element, onClose?: () => void): void;
 			set(options: { size?: "medium" | "large" | "xlarge"; centered?: boolean }): void;
 		};
+		toast: {
+			show(options: { message: string; variant?: "info" | "success" | "warning" | "error" }): void;
+		};
 	};
 }
 

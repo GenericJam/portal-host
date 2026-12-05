@@ -50,9 +50,10 @@ export function piExecutable(): string | undefined {
 	return which(process.env.PORTAL_PI || "pi");
 }
 
-/** The opencode executable: `$PORTAL_OPENCODE`, else `opencode` on the PATH. */
+/** The opencode executable: `$PORTAL_OPENCODE`, else `opencode` on the PATH, else this process when it is opencode. */
 export function opencodeExecutable(): string | undefined {
-	return which(process.env.PORTAL_OPENCODE || "opencode");
+	if (process.env.PORTAL_OPENCODE) return which(process.env.PORTAL_OPENCODE);
+	return which("opencode") ?? (basename(process.execPath).startsWith("opencode") ? process.execPath : undefined);
 }
 
 export interface Ran {
