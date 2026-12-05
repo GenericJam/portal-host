@@ -205,6 +205,29 @@ describe("opencode's events as omp's", () => {
 		expect(messageOf(update).content).toEqual([{ type: "text", text: "Hello" }]);
 	});
 
+	test("mid-step after a thought and a tool: text and reasoning are numbered apart, as opencode's ordinals", () => {
+		const stream = new Stream();
+		stream.seed({
+			id: "msg_x",
+			type: "assistant",
+			time: { created: 1 },
+			model: {},
+			content: [
+				{ type: "reasoning", text: "think" },
+				{ type: "tool", id: "c1", name: "read", state: { status: "completed", input: {} } },
+				{ type: "text", text: "Hel" },
+			],
+		});
+		stream.on({ type: "session.text.delta", data: { assistantMessageID: "msg_x", ordinal: 0, delta: "lo" } });
+		stream.on({ type: "session.reasoning.delta", data: { assistantMessageID: "msg_x", ordinal: 0, delta: "ing" } });
+		const [end] = stream.on({ type: "session.step.ended", data: { assistantMessageID: "msg_x", finish: "stop" } });
+		expect(messageOf(end).content).toEqual([
+			{ type: "thinking", thinking: "thinking" },
+			{ type: "toolCall", id: "c1", name: "read", arguments: {} },
+			{ type: "text", text: "Hello" },
+		]);
+	});
+
 	test("a failed run says why; compaction and retries are omp's events", () => {
 		const stream = new Stream();
 		expect(stream.on({ type: "session.execution.failed", data: { error: { type: "x", message: "rate limited" } } })).toEqual([
@@ -375,7 +398,7 @@ function fakeServer(version = "2.4.5") {
 	const requests: Array<{ method: string; path: string; body: Json | undefined }> = [];
 	const streams: Array<ReadableStreamDefaultController<Uint8Array>> = [];
 	const permission = events.find(e => e.type === "permission.asked")!.data as Json;
-	let pending: Json[] = [permission];
+	const state = { running: true, pending: [permission] };
 	const session = { id: SID, title: "Portal test", time: { created: 1796441144527 }, location: { directory: "/w" } };
 	const json = (data: unknown) => Response.json(data);
 	const server = Bun.serve({
@@ -392,7 +415,7 @@ function fakeServer(version = "2.4.5") {
 				const stream = new ReadableStream<Uint8Array>({ start: c => void streams.push(c) });
 				return new Response(stream, { headers: { "content-type": "text/event-stream" } });
 			}
-			if (p === "/api/session/active") return json({ data: { [SID]: { type: "running" } } });
+			if (p === "/api/session/active") return json({ data: state.running ? { [SID]: { type: "running" } } : {} });
 			if (p === `/api/session/${SID}`) return json({ data: session });
 			if (p === `/api/session/${SID}/message`) {
 				const desc = url.searchParams.get("order") === "desc";
@@ -400,9 +423,9 @@ function fakeServer(version = "2.4.5") {
 				return json({ data: desc ? [...messages].reverse().slice(0, limit) : messages.slice(0, limit), cursor: {} });
 			}
 			if (p === `/api/session/${SID}/inbox` || p === `/api/session/${SID}/form`) return json({ data: [] });
-			if (p === `/api/session/${SID}/permission`) return json({ data: pending });
+			if (p === `/api/session/${SID}/permission`) return json({ data: state.pending });
 			if (p.startsWith(`/api/session/${SID}/permission/`) && p.endsWith("/reply")) {
-				pending = pending.filter(r => !p.includes(String(r.id)));
+				state.pending = state.pending.filter(r => !p.includes(String(r.id)));
 				return json({});
 			}
 			if (p === `/api/session/${SID}/prompt`) return json({ data: {} });
@@ -413,7 +436,7 @@ function fakeServer(version = "2.4.5") {
 	const push = (event: Json) => {
 		for (const c of streams) c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`));
 	};
-	return { url: `http://127.0.0.1:${server.port}`, requests, push, streams: () => streams.length };
+	return { url: `http://127.0.0.1:${server.port}`, requests, push, state, streams: () => streams.length };
 }
 
 function useServer(url: string) {
@@ -502,6 +525,41 @@ describe("the opencode bridge", () => {
 		g.send({ t: "prompt", text: "more", followUp: true });
 		await waitFor(() => server.requests.some(r => r.path.endsWith("/prompt")));
 		expect(server.requests.find(r => r.path.endsWith("/prompt"))!.body).toEqual({ text: "more", delivery: "queue" });
+	});
+
+	test("a question dismissed on the phone comes back; after events missed, the server's state wins", async () => {
+		const relay = startRelay();
+		cleanups.push(relay.stop);
+		const server = fakeServer();
+		useServer(server.url);
+		const bridge = new OpencodeBridge({ log: () => {}, relay: relay.url });
+		cleanups.push(() => bridge.stop());
+		let hosts: Json[] = [];
+		for (let i = 0; i < 200 && hosts.length === 0; i++) {
+			const listed = await bridge.list();
+			hosts = listed.ok ? listed.value : [];
+			if (hosts.length === 0) await Bun.sleep(20);
+		}
+		const link = bridge.link(hosts[0]);
+		if (!link.ok) throw new Error(link.error);
+		const g = new Guest(link.value.wsUrl, link.value.key);
+		await g.opened;
+		g.send({ t: "hello", proto: PROTO, name: "Phone", writeToken: b64(link.value.writeToken!) });
+		await waitFor(() => g.of("ui-request").length > 0);
+		const first = g.of("ui-request")[0].request as Json;
+
+		g.send({ t: "ui-response", reqId: first.reqId });
+		await waitFor(() => g.of("ui-request").length > 1);
+		const again = g.of("ui-request")[1].request as Json;
+		expect(again.title).toBe(first.title);
+		expect(server.requests.some(r => r.path.endsWith("/reply"))).toBe(false);
+
+		// Answered on the computer and the run ended while the bridge heard nothing: the next look settles both.
+		server.state.pending = [];
+		server.state.running = false;
+		await bridge.list();
+		await waitFor(() => g.of("ui-request-end").some(f => f.reqId === again.reqId));
+		await waitFor(() => g.of("state").some(f => (f.state as Json).isStreaming === false));
 	});
 
 	test("an OpenCode 1 server is named in the listing's error, not spoken to", async () => {

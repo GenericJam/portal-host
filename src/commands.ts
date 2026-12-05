@@ -177,7 +177,7 @@ const PI_SHARES =
 	"pi sessions share themselves with your phones while this computer is paired (Portal's pi extension: pi install git:github.com/GenericJam/portal-host).";
 
 const OPENCODE_SHARES =
-	"opencode's sessions are shared with your phones by the host, from opencode's background server (Portal's opencode plugin, for /portal and notify_phone: opencode plugin add github:GenericJam/portal-host).";
+	"opencode's sessions are shared with your phones by the host, from opencode's background server (Portal's opencode plugin, for /portal and notify_phone: opencode plugin add github:GenericJam/portal-host#main).";
 
 async function rexRunning(): Promise<boolean> {
 	const rex = which(process.env.PORTAL_REX || "rex");

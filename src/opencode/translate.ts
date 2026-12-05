@@ -257,16 +257,19 @@ export class Stream {
 		if (!id || m.type !== "assistant" || settled(m)) return;
 		const s = this.#start(id, obj(m.model), num(obj(m.time).created));
 		const content = Array.isArray(m.content) ? m.content : [];
-		content.forEach((c, i) => {
+		// opencode numbers text and reasoning blocks each from 0 (the events' `ordinal`).
+		let texts = 0;
+		let thoughts = 0;
+		for (const c of content) {
 			const block = obj(c);
-			if (block.type === "text") s.blocks.push({ key: `text:${i}`, part: { type: "text", text: str(block.text) ?? "" } });
+			if (block.type === "text") s.blocks.push({ key: `text:${texts++}`, part: { type: "text", text: str(block.text) ?? "" } });
 			else if (block.type === "reasoning") {
-				s.blocks.push({ key: `reasoning:${i}`, part: { type: "thinking", thinking: str(block.text) ?? "" } });
+				s.blocks.push({ key: `reasoning:${thoughts++}`, part: { type: "thinking", thinking: str(block.text) ?? "" } });
 			} else if (block.type === "tool") {
 				s.blocks.push({ key: `tool:${str(block.id)}`, part: toolCall(block) });
 				s.tools.set(str(block.id) ?? "", str(block.name) ?? "tool");
 			}
-		});
+		}
 	}
 
 	#start(id: string, model: Json, at: number): Streaming {

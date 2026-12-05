@@ -17,6 +17,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { besideConfig, writePrivate } from "../config.ts";
 import { opencodeExecutable } from "../proc.ts";
 
 export type Json = Record<string, unknown>;
@@ -63,6 +64,29 @@ export function discover(): Endpoint | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+const IDS_FILE = "opencode_ids.json";
+const MAX_IDS = 200;
+
+/**
+ * The ids phones gave the opencode sessions they started (a UUID; opencode
+ * makes its own, `ses_…`): phone's → opencode's, kept beside the pairing so
+ * the host lists those sessions under the phone's id after a restart, and
+ * `notify_phone` names them so. Not a secret.
+ */
+export function loadIds(): Map<string, string> {
+	try {
+		const json = JSON.parse(readFileSync(besideConfig(IDS_FILE), "utf8"));
+		return new Map(Object.entries(json).filter((e): e is [string, string] => typeof e[1] === "string"));
+	} catch {
+		return new Map();
+	}
+}
+
+/** Saves the newest 200. */
+export function saveIds(ids: Map<string, string>): void {
+	writePrivate(besideConfig(IDS_FILE), JSON.stringify(Object.fromEntries([...ids].slice(-MAX_IDS))));
 }
 
 /** A request opencode answered with an error, or couldn't be made. */
@@ -138,16 +162,18 @@ export class OpencodeApi {
 		return (await this.#data(`/api/session/${encodeURIComponent(id)}`)) as Json;
 	}
 
-	/** Every message of a session, oldest first (at most 10,000). */
+	/** A session's messages, oldest first: all of them, or the newest 10,000. */
 	async messages(id: string): Promise<Json[]> {
-		const all: Json[] = [];
-		let path = `/api/session/${encodeURIComponent(id)}/message?order=asc&limit=${MESSAGE_PAGE}`;
+		const pages: Json[][] = [];
+		let count = 0;
+		let path = `/api/session/${encodeURIComponent(id)}/message?order=desc&limit=${MESSAGE_PAGE}`;
 		for (;;) {
 			const page = (await this.request("GET", path)) as { data?: Json[]; cursor?: { next?: string } };
 			const data = page?.data ?? [];
-			all.push(...data);
+			pages.push(data);
+			count += data.length;
 			const next = page?.cursor?.next;
-			if (data.length < MESSAGE_PAGE || !next || all.length >= MAX_MESSAGES) return all;
+			if (data.length < MESSAGE_PAGE || !next || count >= MAX_MESSAGES) return pages.flat().reverse();
 			path = `/api/session/${encodeURIComponent(id)}/message?limit=${MESSAGE_PAGE}&cursor=${encodeURIComponent(next)}`;
 		}
 	}

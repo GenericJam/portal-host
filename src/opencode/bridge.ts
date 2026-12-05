@@ -34,7 +34,7 @@ import { CollabHost, piRelay } from "../pi/collab.ts";
 import { opencodeExecutable, run, sleep } from "../proc.ts";
 import type { FolderUse } from "../sessions.ts";
 import type { SocketFactory } from "../socket.ts";
-import { ApiError, type Json, OpencodeApi, discover, serviceFile } from "./api.ts";
+import { ApiError, type Json, OpencodeApi, discover, loadIds, saveIds, serviceFile } from "./api.ts";
 import {
 	type Answered,
 	Stream,
@@ -49,6 +49,7 @@ import {
 const IDLE_MS = 10 * 60_000;
 const LATEST = 50;
 const START_SERVICE_MS = 60_000;
+const VERSION_MS = 5 * 60_000;
 const MAX_BACKOFF_MS = 30_000;
 const NOTICE_MS = 60_000;
 const MAX_NOTICES = 20;
@@ -150,19 +151,21 @@ export class OpencodeBridge {
 	#opening = new Map<string, Promise<Result<Room>>>();
 	/** Each session's parent (null: top-level), as learnt. */
 	#parents = new Map<string, string | null>();
-	/** The phone's id of a session it started → opencode's, and back. */
-	#byPhone = new Map<string, string>();
-	#toPhone = new Map<string, string>();
+	/** The phone's id of a session it started → opencode's, and back (kept beside the pairing: `loadIds`). */
+	#byPhone: Map<string, string>;
+	#toPhone: Map<string, string>;
 	/** The requests (permissions, forms) each top-level session waits on. */
 	#waiting = new Map<string, Set<string>>();
 	#notices: Array<{ kind: NoticeKind; host: OmpHost; at: number }> = [];
 	#serviceStarted = -Infinity;
-	#versionChecked?: string;
+	#versionChecked?: { at: number; version: string };
 	#logged = new Set<string>();
 
 	constructor(opts: BridgeOptions) {
 		this.#opts = opts;
 		this.#now = opts.monotonic ?? (() => performance.now());
+		this.#byPhone = loadIds();
+		this.#toPhone = new Map([...this.#byPhone].map(([phone, sid]) => [sid, phone]));
 	}
 
 	#log(level: "info" | "warn" | "error", text: string, once = false) {
@@ -182,10 +185,14 @@ export class OpencodeBridge {
 
 	// ── the server ──
 
-	/** The server, checked: OpenCode 2, answering with this password. */
-	async #connect(): Promise<Result<OpencodeApi>> {
+	/**
+	 * The server, checked: OpenCode 2, answering with this password. `start`:
+	 * a phone asked for an opencode session, so a shared service that isn't
+	 * running is started.
+	 */
+	async #connect(start = false): Promise<Result<OpencodeApi>> {
 		const endpoint = discover();
-		if (!endpoint) return { ok: false, error: await this.#noServer() };
+		if (!endpoint) return { ok: false, error: await this.#noServer(start) };
 		if (this.#api && this.#api.endpoint.url === endpoint.url && this.#api.endpoint.id === endpoint.id) {
 			return this.#error ? { ok: false, error: this.#error } : { ok: true, value: this.#api };
 		}
@@ -195,7 +202,7 @@ export class OpencodeBridge {
 			info = await api.info();
 		} catch (e) {
 			const status = e instanceof ApiError ? e.status : 0;
-			if (status === 0 && endpoint.source === "service") return { ok: false, error: await this.#noServer() };
+			if (status === 0 && endpoint.source === "service") return { ok: false, error: await this.#noServer(start) };
 			if (status === 401) return { ok: false, error: `opencode's server at ${endpoint.url} refused the password.` };
 			if (status === 404) return { ok: false, error: `The opencode server at ${endpoint.url} is OpenCode 1. ${V2}` };
 			return { ok: false, error: (e as Error).message };
@@ -215,29 +222,36 @@ export class OpencodeBridge {
 
 	/**
 	 * No server answers: an OpenCode 1 is named; an OpenCode 2 gets its shared
-	 * service started (`opencode service start`), at most once a minute.
+	 * service started (`opencode service start`) only when a phone asks for one
+	 * of its sessions (`start`), at most once a minute. Listing never starts
+	 * it: a user who stopped it, or only has opencode installed, keeps it off.
 	 */
-	async #noServer(): Promise<string> {
+	async #noServer(start: boolean): Promise<string> {
 		if (process.env.PORTAL_OPENCODE_URL) return `opencode's server at ${process.env.PORTAL_OPENCODE_URL} doesn't answer.`;
 		const exe = opencodeExecutable();
 		if (!exe) return `opencode's background server isn't running (${serviceFile()} isn't there).`;
-		if (this.#versionChecked === undefined) {
+		// Asked again every 5 minutes: an upgrade from OpenCode 1 is noticed.
+		if (!this.#versionChecked || this.#now() - this.#versionChecked.at > VERSION_MS) {
+			let version = "";
 			try {
-				this.#versionChecked = (await run(exe, ["--version"], { timeoutMs: 10_000 })).out.trim();
-			} catch {
-				this.#versionChecked = "";
-			}
+				version = (await run(exe, ["--version"], { timeoutMs: 10_000 })).out.trim();
+			} catch {}
+			this.#versionChecked = { at: this.#now(), version };
 		}
-		if (/^(opencode )?v?1\./.test(this.#versionChecked)) return `This computer has OpenCode 1 (${this.#versionChecked}). ${V2}`;
+		const { version } = this.#versionChecked;
+		if (/^(opencode )?v?1\./.test(version)) return `This computer has OpenCode 1 (${version}). ${V2}`;
+		if (!start) {
+			return "opencode's background server isn't running: run opencode on the computer, or start an opencode session from the phone.";
+		}
 		if (this.#now() - this.#serviceStarted >= START_SERVICE_MS) {
 			this.#serviceStarted = this.#now();
 			this.#log("info", "starting opencode's background server (opencode service start)");
 			void run(exe, ["service", "start"], { merge: true, timeoutMs: 60_000 }).then(
-				r => r.code !== 0 && this.#log("warn", `opencode service start failed (${r.code})`),
-				e => this.#log("warn", `opencode service start: ${(e as Error).message}`),
+				r => r.code !== 0 && this.#log("warn", `opencode service start failed (${r.code})`, true),
+				e => this.#log("warn", `opencode service start: ${(e as Error).message}`, true),
 			);
 		}
-		return "opencode's background server isn't running: starting it (opencode service start).";
+		return "opencode's background server isn't running: starting it (opencode service start); try again in a moment.";
 	}
 
 	// One event stream per server, read until it ends, then again (a server restarted is found again).
@@ -429,7 +443,8 @@ export class OpencodeBridge {
 		const withdraw = room.host.ask(permissionQuestion(request), value => {
 			room.asked.delete(id);
 			const decision = permissionDecision(value);
-			if (!decision) return;
+			// Dismissed: the run still waits on it, so it is asked again (or answered on the computer).
+			if (!decision) return this.#askPermission(room, request);
 			this.#api?.replyPermission(sid, id, decision).catch(e => this.#failed(room, "answer the permission request", e));
 		});
 		room.asked.set(id, withdraw);
@@ -489,28 +504,49 @@ export class OpencodeBridge {
 		room.host.event({ type: "notice", level: "error", message });
 	}
 
-	// What waits for an answer in the room's session and its subagents', asked now.
+	/**
+	 * The room's session as the server has it now (opened, or events missed):
+	 * running or not, and what it and its subagents wait for, asked; what no
+	 * longer waits withdrawn.
+	 */
 	async #syncPending(room: Room) {
 		const api = this.#api;
 		if (!api) return;
 		try {
+			const active = await api.active();
 			const sids = [room.sid];
-			for (const s of await api.active()) if (s !== room.sid && (await this.#rootOf(s, api)) === room.sid) sids.push(s);
-			for (const s of sids) {
-				const [permissions, forms] = await Promise.all([api.permissions(s), api.forms(s)]);
-				const waiting = this.#waiting.get(room.sid) ?? new Set();
-				this.#waiting.set(room.sid, waiting);
-				for (const p of permissions) {
-					if (typeof p.id === "string") waiting.add(p.id);
-					this.#askPermission(room, p);
-				}
-				for (const f of forms) {
-					if (typeof f.id === "string") waiting.add(f.id);
-					this.#askForm(room, f);
-				}
-			}
+			for (const s of active) if (s !== room.sid && (await this.#rootOf(s, api)) === room.sid) sids.push(s);
+			const pending: Pending[] = [];
+			for (const s of sids) pending.push(...(await this.#pendingOf(api, s)));
+			this.#settle(room, active.includes(room.sid), pending);
+			this.#waiting.set(room.sid, new Set(pending.map(([, r]) => String(r.id))));
 		} catch (e) {
 			this.#log("warn", `couldn't read what ${room.sid} waits for: ${(e as Error).message}`);
+		}
+	}
+
+	async #pendingOf(api: OpencodeApi, sid: string): Promise<Pending[]> {
+		const [permissions, forms] = await Promise.all([api.permissions(sid), api.forms(sid)]);
+		return [...permissions.map((p): Pending => ["permission", p]), ...forms.map((f): Pending => ["form", f])].filter(
+			([, r]) => typeof r.id === "string",
+		);
+	}
+
+	// A room brought in line with the server: its run's state, its questions.
+	#settle(room: Room, busy: boolean, pending: Pending[]) {
+		if (room.busy !== busy) {
+			room.busy = busy;
+			room.host.stateSoon();
+		}
+		const ids = new Set(pending.map(([, r]) => r.id));
+		for (const [id, withdraw] of room.asked) {
+			if (ids.has(id)) continue;
+			room.asked.delete(id);
+			withdraw();
+		}
+		for (const [kind, request] of pending) {
+			if (kind === "permission") this.#askPermission(room, request);
+			else this.#askForm(room, request);
 		}
 	}
 
@@ -658,13 +694,13 @@ export class OpencodeBridge {
 		if (!connected.ok) return connected;
 		const api = connected.value;
 		const busy = new Set<string>();
-		const input = new Set<string>();
+		const pending = new Map<string, Pending[]>();
 		try {
 			for (const sid of await api.active()) {
 				const root = await this.#rootOf(sid, api);
 				busy.add(root);
-				const [permissions, forms] = await Promise.all([api.permissions(sid), api.forms(sid)]);
-				if (permissions.length > 0 || forms.length > 0) input.add(root);
+				const found = await this.#pendingOf(api, sid);
+				if (found.length > 0) pending.set(root, [...(pending.get(root) ?? []), ...found]);
 			}
 		} catch (e) {
 			return { ok: false, error: (e as Error).message };
@@ -673,6 +709,10 @@ export class OpencodeBridge {
 			const opened = await this.#room(sid, true);
 			if (!opened.ok) this.#log("warn", `couldn't open a room for ${sid}: ${opened.error}`, true);
 		}
+		// What the server says now wins over events missed: runs, questions, what each session waits for.
+		this.#waiting = new Map([...pending].map(([root, found]) => [root, new Set(found.map(([, r]) => String(r.id)))]));
+		for (const room of this.#rooms.values()) this.#settle(room, busy.has(room.sid), pending.get(room.sid) ?? []);
+		const input = new Set(pending.keys());
 		this.#sweep(busy);
 		const hosts: OmpHost[] = [];
 		for (const room of this.#rooms.values()) {
@@ -734,6 +774,8 @@ export class OpencodeBridge {
 	/** Opens the room of a saved session (its id as listed), for a phone that resumes it: opencode's id. */
 	async open(shownSid: string): Promise<Result<string>> {
 		const sid = this.#real(shownSid);
+		const connected = await this.#connect(true);
+		if (!connected.ok) return connected;
 		const opened = await this.#room(sid);
 		if (!opened.ok) return opened;
 		opened.value.touched = this.#now();
@@ -742,7 +784,7 @@ export class OpencodeBridge {
 
 	/** A new session in `cwd` the phone names `phoneSid`, with its first message: opencode's id. */
 	async create(phoneSid: string, cwd: string, text: string): Promise<Result<string>> {
-		const connected = await this.#connect();
+		const connected = await this.#connect(true);
 		if (!connected.ok) return connected;
 		const api = connected.value;
 		let sid: string | undefined;
@@ -754,6 +796,11 @@ export class OpencodeBridge {
 		if (!sid) return { ok: false, error: "opencode made no session." };
 		this.#byPhone.set(phoneSid, sid);
 		this.#toPhone.set(sid, phoneSid);
+		try {
+			saveIds(this.#byPhone);
+		} catch (e) {
+			this.#log("warn", `couldn't save the new session's id: ${(e as Error).message}`, true);
+		}
 		const opened = await this.#room(sid);
 		if (!opened.ok) return opened;
 		if (text.trim() !== "") {
@@ -774,6 +821,9 @@ export class OpencodeBridge {
 		return fresh.map(n => [n.kind, n.host]);
 	}
 }
+
+/** A request a session waits on: a permission request or a form. */
+type Pending = ["permission" | "form", Json];
 
 /** The prompts waiting their turn (`delivery: "queue"`). */
 function queued(inbox: Json[]): number {
