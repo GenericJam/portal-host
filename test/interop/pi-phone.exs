@@ -18,6 +18,11 @@ alias Portal.Collab.Session
 
 [dir] = System.argv()
 
+# Portal keeps what a phone saves (session links among it) in its secure store, which
+# for host runs is the portal checkout's tmp/secure_store: this check's goes in <dir>,
+# removed with it, so the portal checkout and its own tests never see it.
+Application.put_env(:mob_secure_store, :dir, Path.join(dir, "secure_store"))
+
 defmodule PiInterop do
   def fail!(text) do
     IO.puts(:stderr, "FAIL: " <> text)

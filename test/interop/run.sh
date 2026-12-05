@@ -78,6 +78,10 @@ echo "== host (TS daemon)"
 HOME="$t/home" BUN_BE_BUN=1 NODE_USE_SYSTEM_CA=1 "$bun" "$root/src/daemon.ts" >"$t/host.log" 2>&1 &
 pids="$pids $!"
 
+# What the phone client may write into the portal checkout (its secure store): nothing, checked after.
+portal_state() { (cd "$portal" && find tmp/secure_store -newer "$t/started" -print 2>/dev/null; ls -la tmp/secure_store 2>/dev/null) | cksum; }
+touch "$t/started"
+before=$(portal_state)
 echo "== phone (Elixir, Portal.Collab.MacDirectory)"
 if (cd "$portal" && MIX_ENV=test mix run --no-start "$here/phone.exs" "$t"); then
 	status=0
@@ -87,6 +91,10 @@ else
 fi
 if grep -q "interop-token-1\|$key" "$t/host.log"; then
 	echo "FAIL: a secret reached the host's log"
+	status=1
+fi
+if [ "$(portal_state)" != "$before" ]; then
+	echo "FAIL: the phone client wrote into $portal/tmp/secure_store"
 	status=1
 fi
 exit $status

@@ -86,6 +86,10 @@ echo "== host (Node daemon)"
 HOME="$h" NODE_USE_SYSTEM_CA=1 node "$root/src/daemon.ts" >"$t/host.log" 2>&1 &
 pids="$pids $!"
 
+# What the phone client may write into the portal checkout (its secure store): nothing, checked after.
+portal_state() { (cd "$portal" && find tmp/secure_store -newer "$t/started" -print 2>/dev/null; ls -la tmp/secure_store 2>/dev/null) | cksum; }
+touch "$t/started"
+before=$(portal_state)
 echo "== phone (Elixir, Portal.Collab.MacDirectory + Portal.Collab.Session)"
 if (cd "$portal" && MIX_ENV=test mix run --no-start "$here/pi-phone.exs" "$t"); then
 	status=0
@@ -101,8 +105,16 @@ for f in "$t/host.log" "$settings"; do
 		status=1
 	fi
 done
+if ! [ -d "$t/secure_store" ]; then
+	echo "FAIL: the phone client didn't use the isolated secure store"
+	status=1
+fi
 if grep -rqs "/r/" "$t/run"; then
 	echo "FAIL: a session link reached the registry directory"
+	status=1
+fi
+if [ "$(portal_state)" != "$before" ]; then
+	echo "FAIL: the phone client wrote into $portal/tmp/secure_store"
 	status=1
 fi
 exit $status
