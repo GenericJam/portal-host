@@ -14,10 +14,10 @@
 # opencode, omp, pi or push relay is touched.
 #
 # The phone resumes a saved opencode session, joins it, checks the snapshot, a
-# streamed reply, a prompt steered in while a run streams, an abort, a permission
-# answered once, a question answered, a question answered on the computer (through
-# opencode's API: the phone's goes away), the notices, then starts a new opencode
-# session.
+# slash command run as one (an unknown /word sent as a prompt), a streamed reply,
+# a prompt steered in while a run streams, an abort, a permission answered once, a
+# question answered, a question answered on the computer (through opencode's API:
+# the phone's goes away), the notices, then starts a new opencode session.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -73,7 +73,8 @@ for _ in $(seq 1 50); do
 	sleep 0.1
 done
 fake_port=$(cat "$t/fake.port")
-# The stand-in model, a shell that asks first, and this package as a plugin (it loads; notify_phone stays off: no push).
+# The stand-in model, a shell that asks first, a slash command, and this package as a plugin (it loads; notify_phone
+# stays off: no push).
 cat >"$t/config/opencode/opencode.json" <<EOF
 {
   "model": "portal-test/scripted",
@@ -86,6 +87,7 @@ cat >"$t/config/opencode/opencode.json" <<EOF
     }
   },
   "permissions": [{ "action": "shell", "resource": "*", "effect": "ask" }],
+  "commands": { "portal-test-cmd": { "description": "Interop: a command the phone runs", "template": "Command said \$ARGUMENTS" } },
   "plugins": ["$root"]
 }
 EOF

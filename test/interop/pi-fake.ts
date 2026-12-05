@@ -7,6 +7,9 @@
  * - `ask me`: a call to the `portal_test_confirm` tool, which asks
  *   `ctx.ui.confirm`, then a reply saying what the answer was;
  * - anything else: `Echo: <message>`.
+ *
+ * And an extension command, `/portal-test-cmd <words>`, which prompts
+ * `Command said <words>`.
  */
 import { fauxAssistantMessage, fauxProvider, fauxToolCall } from "@earendil-works/pi-ai";
 import { Type } from "typebox";
@@ -29,10 +32,19 @@ function reply(context: { messages: Message[] }) {
 	return fauxAssistantMessage(`Echo: ${said}`);
 }
 
-export default function (pi: { registerProvider(provider: unknown): void; registerTool(tool: unknown): void }) {
+export default function (pi: {
+	registerProvider(provider: unknown): void;
+	registerTool(tool: unknown): void;
+	registerCommand(name: string, command: { description: string; handler(args: string): Promise<void> }): void;
+	sendUserMessage(text: string): void;
+}) {
 	const faux = fauxProvider({ provider: "portal-test", models: [{ id: "scripted" }], tokensPerSecond: 100 });
 	faux.setResponses(Array.from({ length: 200 }, () => reply as never));
 	pi.registerProvider(faux.provider);
+	pi.registerCommand("portal-test-cmd", {
+		description: "Interop: a command the phone runs",
+		handler: async args => pi.sendUserMessage(`Command said ${args}`),
+	});
 	pi.registerTool({
 		name: "portal_test_confirm",
 		label: "Confirm",

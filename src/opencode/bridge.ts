@@ -16,6 +16,10 @@
  * - Permission requests go to the phones as a select, forms field by field
  *   (`translate.ts`); an answer given elsewhere (the terminal) withdraws the
  *   question (`ui-request-end`).
+ * - A prompt that names one of opencode's slash commands (`/name args`:
+ *   its own, `/init`, `/review`…, and the user's) runs that command
+ *   (`POST /api/session/{id}/command`), as typed in opencode's terminal;
+ *   an unknown `/word` goes to the model. A failure is a notice.
  * - Notices: `done` when a top-level session's run ends (but by the user's
  *   own interrupt), `input` when it starts waiting for an answer.
  * - The phone names a new session by its own UUID; opencode makes its own
@@ -30,11 +34,11 @@ import type { OmpHost } from "../directory.ts";
 import type { Link } from "../link.ts";
 import type { Result } from "../omp.ts";
 import type { PiEntry } from "../pi/api.ts";
-import { CollabHost, piRelay } from "../pi/collab.ts";
+import { CollabHost, piRelay, slashCommand } from "../pi/collab.ts";
 import { opencodeExecutable, run, sleep } from "../proc.ts";
 import type { FolderUse } from "../sessions.ts";
 import type { SocketFactory } from "../socket.ts";
-import { ApiError, type Json, OpencodeApi, discover, loadIds, saveIds, serviceFile } from "./api.ts";
+import { ApiError, type Delivery, type Json, OpencodeApi, discover, loadIds, saveIds, serviceFile } from "./api.ts";
 import {
 	type Answered,
 	Stream,
@@ -101,6 +105,8 @@ class Room {
 	touched: number;
 	/** Questions put to the phones, by permission or form id: withdraws each. */
 	asked = new Map<string, () => void>();
+	/** The guests' prompts, sent one after another so they arrive in order. */
+	sending: Promise<void> = Promise.resolve();
 	refreshing = false;
 	again: "no" | "yes" | "resync" = "no";
 	closed = false;
@@ -621,7 +627,16 @@ export class OpencodeBridge {
 				prompt: (text, images, followUp) => {
 					room.touched = this.#now();
 					const files = (images ?? []).map(i => ({ uri: `data:${String(i.mimeType)};base64,${String(i.data)}` }));
-					this.#api?.prompt(sid, text, files, followUp ? "queue" : "steer").catch(e => this.#failed(room, "send the prompt", e));
+					const command = slashCommand(text);
+					room.sending = room.sending.then(async () => {
+						const api = this.#api;
+						if (!api) return;
+						try {
+							await submit(api, sid, text, files, followUp ? "queue" : "steer");
+						} catch (e) {
+							this.#failed(room, command ? `run /${command.name}` : "send the prompt", e);
+						}
+					});
 				},
 				abort: () => {
 					this.#api?.interrupt(sid).catch(e => this.#failed(room, "stop the run", e));
@@ -821,7 +836,7 @@ export class OpencodeBridge {
 		if (!opened.ok) return opened;
 		if (text.trim() !== "") {
 			try {
-				await api.prompt(sid, text, [], "steer");
+				await submit(api, sid, text, [], "steer");
 			} catch (e) {
 				return { ok: false, error: (e as Error).message };
 			}
@@ -844,4 +859,15 @@ type Pending = ["permission" | "form", Json];
 /** The prompts waiting their turn (`delivery: "queue"`). */
 function queued(inbox: Json[]): number {
 	return inbox.filter(i => i.delivery === "queue").length;
+}
+
+/**
+ * A prompt, as typed in opencode: one that names a slash command opencode
+ * has (`/name args`) runs that command; any other, an unknown `/word` too,
+ * goes to the model.
+ */
+async function submit(api: OpencodeApi, sid: string, text: string, files: Array<{ uri: string }>, delivery: Delivery) {
+	const command = slashCommand(text);
+	if (command && (await api.command(sid, command.name, command.args, files, delivery))) return;
+	await api.prompt(sid, text, files, delivery);
 }

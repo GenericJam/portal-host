@@ -13,7 +13,10 @@
  *   events (`event`) and the session's state (`state`, debounced).
  * - Writable guests may `prompt`, `abort` and answer questions
  *   (`ui-response`: the first answer wins, `ui-request-end` tells the rest).
- *   Read-only ones get `error` for those.
+ *   Read-only ones get `error` for those. A prompt that names a slash
+ *   command (`/name args`) is the session's to run as one (`slashCommand`);
+ *   what the session says back about it (`Tell`) goes to that guest alone,
+ *   as a `notice` event.
  * - `stop` says `bye` and closes the room.
  *
  * The relay drops a guest more than 256 frames behind, so streaming is
@@ -45,13 +48,22 @@ export function piRelay(): string {
 	return process.env.PORTAL_PI_RELAY || DEFAULT_PI_RELAY;
 }
 
+/** A notice to the guest that sent a prompt, for it alone. */
+export type Tell = (level: "info" | "error", message: string) => void;
+
+/** A prompt that names a slash command: `/name args`, the name without the slash; undefined for any other prompt. */
+export function slashCommand(text: string): { name: string; args: string } | undefined {
+	const m = /^\/(\S+)(?:\s+([\s\S]*))?$/.exec(text);
+	return m ? { name: m[1], args: m[2] ?? "" } : undefined;
+}
+
 /** What the host reads from, and does to, the pi session. */
 export interface Session {
 	header(): { id: string; timestamp: string; cwd: string };
 	branch(): PiEntry[];
 	/** The state guests see, but `participants`. */
 	state(): Json;
-	prompt(text: string, images: Json[] | undefined, followUp: boolean): void;
+	prompt(text: string, images: Json[] | undefined, followUp: boolean, tell: Tell): void;
 	abort(): void;
 }
 
@@ -190,7 +202,7 @@ export class CollabHost {
 			case "abort":
 			case "ui-response":
 				if (p.readOnly) return this.#error(peer, "This link is view-only: it can't prompt or answer.");
-				return this.#write(frame);
+				return this.#write(frame, peer);
 			default:
 				return this.#error(
 					peer,
@@ -253,7 +265,7 @@ export class CollabHost {
 		return this.#opts.agent ?? "pi";
 	}
 
-	#write(frame: Json) {
+	#write(frame: Json, peer: number) {
 		switch (frame.t) {
 			case "prompt": {
 				const text = typeof frame.text === "string" ? frame.text : "";
@@ -263,7 +275,10 @@ export class CollabHost {
 							(i): i is Json => i?.type === "image" && typeof i.data === "string" && typeof i.mimeType === "string",
 						)
 					: undefined;
-				this.#session.prompt(text, images?.length ? images : undefined, frame.followUp === true);
+				this.#session.prompt(text, images?.length ? images : undefined, frame.followUp === true, (level, message) => {
+					this.#flushThrottled();
+					this.#send({ t: "event", event: capEvent({ type: "notice", level, message }) }, peer);
+				});
 				return;
 			}
 			case "abort":

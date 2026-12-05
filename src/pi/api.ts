@@ -110,7 +110,17 @@ export interface ExtensionAPI {
 	/** A custom entry: saved, drawn by its entry renderer, never sent to the model. */
 	appendEntry(customType: string, data?: unknown): void;
 	registerEntryRenderer?(customType: string, renderer: (entry: { data?: unknown }) => Component | undefined): void;
-	sendUserMessage(content: string | Json[], options?: { deliverAs?: "steer" | "followUp" }): void;
+	/**
+	 * A user message, as typed. With `expandPromptTemplates` (and no
+	 * `deliverAs`), a slash command runs: an extension command, a prompt
+	 * template, a skill (`/skill:name`).
+	 */
+	sendUserMessage(
+		content: string | Json[],
+		options?: { deliverAs?: "steer" | "followUp"; expandPromptTemplates?: boolean },
+	): void;
+	/** The slash commands `sendUserMessage` can run: extension commands, prompt templates, skills. Not pi's own (`/model`, …). */
+	getCommands(): Array<{ name: string; source: "extension" | "prompt" | "skill" }>;
 	getSessionName(): string | undefined;
 	getThinkingLevel(): string;
 }

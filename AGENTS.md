@@ -53,13 +53,13 @@ The shared test vectors prove it:
   (`Portal.Collab.MacDirectory`) against this host (under omp's Bun) and a stand-in omp through a local portal-relay.
 - `test/interop/run-pi.sh [portal checkout] [portal-relay checkout]` installs pi from npm into a temporary prefix, with
   a stand-in model (`test/interop/pi-fake.ts`, pi's faux provider: no API key), runs the host under Node, and has
-  Portal's clients resume a saved pi session, join it (`Portal.Collab.Session`), prompt, abort and answer a confirm,
+  Portal's clients resume a saved pi session, join it (`Portal.Collab.Session`), prompt, run slash commands (one queued behind a run), abort and answer a confirm,
   then start a new pi session.
 
 - `test/interop/run-opencode.sh [portal checkout] [portal-relay checkout]` installs OpenCode 2 from npm into a
   temporary prefix, runs an isolated `opencode serve` (its own password, database and XDG directories) with a stand-in
   model (`test/interop/opencode-fake.ts`), the host under Node, and has Portal's clients resume a saved opencode session,
-  join it, stream, steer, abort, answer a permission and a question, see a question answered through the API
+  join it, run a slash command, stream, steer, abort, answer a permission and a question, see a question answered through the API
   withdrawn, then start a new one. `test/fixtures/opencode/` holds messages and events recorded from a real run.
 
 All need Elixir and both checkouts (portal-relay is private), so they are local checks, not CI: run them after any

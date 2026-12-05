@@ -6,7 +6,8 @@
 # (opencode.txt: its URL and password, to answer as the computer would). Portal's own
 # clients do what a phone does: Portal.Collab.MacDirectory lists the computer and
 # resumes the saved opencode session, then Portal.Collab.Session joins it as it joins
-# an omp session: the snapshot renders, a reply streams back, a prompt sent while a run
+# an omp session: the snapshot renders, a slash command runs as one (an unknown /word is
+# a prompt), a reply streams back, a prompt sent while a run
 # streams is steered in, a run is aborted, a permission and a question are answered
 # from the phone, and a question answered on the computer goes away on the phone.
 # Last, a new opencode session started from the phone shows up under the phone's id.
@@ -157,6 +158,27 @@ OcInterop.until(
 )
 
 OcInterop.ok("a prompt round-trips: the reply comes back and the run ends")
+
+:ok = Session.prompt(session, "/portal-test-cmd hi")
+
+OcInterop.until(
+  session,
+  fn snap, _ ->
+    shown = OcInterop.shown(snap)
+    shown =~ "Echo: Command said hi" and not (shown =~ "Echo: /portal-test-cmd") and snap.status == :idle
+  end,
+  "the slash command run"
+)
+
+:ok = Session.prompt(session, "/nope there")
+
+OcInterop.until(
+  session,
+  fn snap, _ -> OcInterop.shown(snap) =~ "Echo: /nope there" and snap.status == :idle end,
+  "the unknown /word answered as a prompt"
+)
+
+OcInterop.ok("a slash command runs as one in opencode; an unknown /word goes to the model")
 
 :ok = Session.prompt(session, "slow")
 

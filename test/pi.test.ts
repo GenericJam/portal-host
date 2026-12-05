@@ -11,6 +11,7 @@ import type { Json, PiEntry, UI } from "../src/pi/api.ts";
 import { CollabHost, PROTO, type Session } from "../src/pi/collab.ts";
 import { hostLink, listHosts, publish, registryDir } from "../src/pi/registry.ts";
 import { createPiExtension } from "../src/pi/extension.ts";
+import { Prompts } from "../src/pi/prompts.ts";
 import { CHUNK_BYTES, MAX_ITEM, capEvent, chunks, compactionEvent, entries, entry } from "../src/pi/translate.ts";
 import { NO, type Question, YES, wrapDialogs } from "../src/pi/ui.ts";
 import { b64 } from "../src/text.ts";
@@ -308,7 +309,10 @@ function world(branch: PiEntry[]) {
 		header: () => ({ id: "01a2432a-aa63-7600-831a-f75f26055429", timestamp: at, cwd: "/w" }),
 		branch: () => branch,
 		state: () => ({ isStreaming: false, queuedMessageCount: 0, cwd: "/w", sessionName: "pi work" }),
-		prompt: (text, _images, followUp) => prompts.push([text, followUp]),
+		prompt: (text, _images, followUp, tell) => {
+			prompts.push([text, followUp]);
+			if (text.startsWith("/")) tell("info", `${text} waits`);
+		},
 		abort: () => aborted++,
 	};
 	const host = new CollabHost(session, { relay: relay.url });
@@ -411,6 +415,83 @@ describe("the Collab host", () => {
 		w.host.stop("the session ended");
 		await waitFor(() => g.of("bye").length > 0);
 		expect(g.of("bye")).toEqual([{ t: "bye", reason: "the session ended" }]);
+	});
+
+	test("what the session says about a guest's prompt goes to that guest alone", async () => {
+		const w = world([]);
+		const g1 = await join_(w, true);
+		const g2 = await join_(w, true);
+		g1.send({ t: "prompt", text: "/later" });
+		await waitFor(() => g1.of("event").length > 0);
+		expect(g1.of("event")).toEqual([{ t: "event", event: { type: "notice", level: "info", message: "/later waits" } }]);
+		// Frames arrive in order: once g2's answer to this is back, the notice would have been too.
+		g2.send({ t: "resume" });
+		await waitFor(() => g2.of("error").length > 0);
+		expect(g2.of("event")).toEqual([]);
+	});
+});
+
+describe("a guest's slash commands in pi", () => {
+	function setup(names: string[]) {
+		const sent: Array<[unknown, unknown]> = [];
+		const told: Array<[string, string]> = [];
+		const prompts = new Prompts({
+			getCommands: () => names.map(name => ({ name, source: "extension" as const })),
+			sendUserMessage: (content, options) => void sent.push([content, options]),
+		});
+		const tell = (level: string, message: string) => void told.push([level, message]);
+		return { prompts, sent, told, tell };
+	}
+	const image = { type: "image", data: "AAAA", mimeType: "image/png" };
+
+	test("one pi can run (an extension command, a template, a skill) runs as a command; an unknown /word goes to the model", () => {
+		const s = setup(["review", "skill:lint"]);
+		s.prompts.send("/review src/a.ts", undefined, false, false, s.tell);
+		s.prompts.send("/skill:lint", [image], false, false, s.tell);
+		s.prompts.send("/nope x", undefined, false, false, s.tell);
+		s.prompts.send("/Users/me/a.ts is broken", undefined, false, false, s.tell);
+		expect(s.sent).toEqual([
+			["/review src/a.ts", { expandPromptTemplates: true }],
+			[[{ type: "text", text: "/skill:lint" }, image], { expandPromptTemplates: true }],
+			["/nope x", undefined],
+			["/Users/me/a.ts is broken", undefined],
+		]);
+		expect(s.told).toEqual([]);
+	});
+
+	test("while a run streams, a command waits for the run to settle (the guest is told), then each runs in order", () => {
+		const s = setup(["review", "deploy"]);
+		s.prompts.send("/review", undefined, false, true, s.tell);
+		s.prompts.send("steer this", undefined, false, true, s.tell);
+		s.prompts.send("/deploy now", undefined, true, true, s.tell);
+		s.prompts.send("/nope", undefined, true, true, s.tell);
+		expect(s.sent).toEqual([
+			["steer this", { deliverAs: "steer" }],
+			["/nope", { deliverAs: "followUp" }],
+		]);
+		expect(s.told).toEqual([
+			["info", "/review runs when pi's current run ends."],
+			["info", "/deploy runs when pi's current run ends."],
+		]);
+		s.sent.length = 0;
+		s.prompts.settled();
+		s.prompts.settled();
+		expect(s.sent).toEqual([
+			["/review", { expandPromptTemplates: true }],
+			["/deploy now", { expandPromptTemplates: true }],
+		]);
+	});
+
+	test("pi's own commands only run in its terminal: the guest is told, nothing is sent, even when an extension has the name", () => {
+		const s = setup(["model"]);
+		s.prompts.send("/model sonnet", undefined, false, false, s.tell);
+		s.prompts.send("/tree", undefined, false, true, s.tell);
+		s.prompts.settled();
+		expect(s.sent).toEqual([]);
+		expect(s.told).toEqual([
+			["error", "/model is one of pi's own commands: it only runs in pi's terminal."],
+			["error", "/tree is one of pi's own commands: it only runs in pi's terminal."],
+		]);
 	});
 });
 

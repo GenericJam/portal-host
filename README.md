@@ -101,6 +101,18 @@ through `ctx.ui.select`, `confirm`, `input` and `editor`: the first answer, from
 question drawn with a custom component (`ctx.ui.custom`) can only be answered on the computer, and a pi `editor` the
 phone answered stays open in the terminal until you close it there.
 
+A slash command typed on the phone (`/name args`) runs in the session as if typed in its terminal, where the agent can
+run it from outside its terminal UI; a `/word` the agent has no command for goes to the model as text, as before:
+
+- **pi**: extension commands, prompt templates and skills (`/skill:name`) run as commands. One sent while a run streams
+  waits for the run to end (the phone is told), then runs. pi's own commands (`/model`, `/tree`, `/compact`, …) only run
+  in pi's terminal UI: the phone gets a notice saying so, and nothing is sent.
+- **opencode**: the server's commands, its own (`/init`, `/review`, …) and yours (`commands` in `opencode.json`,
+  `.opencode/commands/*.md`), run as commands, steered into a running turn or queued as a prompt would be. The terminal
+  UI's own commands aren't the server's: they go to the model as text. A command that fails is a notice on the phone.
+- **omp**: slash commands go to the model as text for now; running them needs a change in omp's Collab (pending
+  upstream).
+
 ## Commands
 
 The same in omp, pi and opencode.

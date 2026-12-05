@@ -432,6 +432,16 @@ function fakeServer(version = "2.4.5") {
 				return json({});
 			}
 			if (p === `/api/session/${SID}/prompt`) return json({ data: {} });
+			if (p === `/api/session/${SID}/command`) {
+				const name = String(body?.name);
+				if (name === "review") return new Response(null, { status: 204 });
+				if (name === "broken")
+					return Response.json({ _tag: "CommandExecutionError", command: name, message: "boom" }, { status: 500 });
+				return Response.json(
+					{ _tag: "CommandNotFoundError", command: name, message: `Command not found: ${name}` },
+					{ status: 404 },
+				);
+			}
 			return new Response("", { status: 404 });
 		},
 	});
@@ -454,6 +464,17 @@ function useServer(url: string) {
 	});
 }
 
+/** The bridge's listing, once it has a session. */
+async function listed(bridge: OpencodeBridge): Promise<Json[]> {
+	const deadline = Date.now() + 4000;
+	for (;;) {
+		const listing = await bridge.list();
+		if (!listing.ok) throw new Error(listing.error);
+		if (listing.value.length > 0 || Date.now() > deadline) return listing.value;
+		await Bun.sleep(20);
+	}
+}
+
 describe("the opencode bridge", () => {
 	test("a running session gets a room; a guest sees its history, its pending permission, its stream; answers go back", async () => {
 		const relay = startRelay();
@@ -463,14 +484,7 @@ describe("the opencode bridge", () => {
 		const bridge = new OpencodeBridge({ log: () => {}, relay: relay.url });
 		cleanups.push(() => bridge.stop());
 
-		let hosts: Json[] = [];
-		const deadline = Date.now() + 4000;
-		while (hosts.length === 0 && Date.now() < deadline) {
-			const listed = await bridge.list();
-			if (!listed.ok) throw new Error(listed.error);
-			hosts = listed.value;
-			if (hosts.length === 0) await Bun.sleep(20);
-		}
+		const hosts = await listed(bridge);
 		expect(hosts).toEqual([
 			expect.objectContaining({
 				sessionId: SID,
@@ -635,6 +649,50 @@ describe("the opencode bridge", () => {
 		now += 61_000;
 		expect(await bridge.open("ses_0123456789")).toEqual({ ok: false, error: expect.stringContaining("starting it") });
 		await waitFor(() => starts() === 2);
+	});
+
+	test("a guest's slash command runs as one when opencode has it, in order; an unknown /word is a prompt; a failure is a notice", async () => {
+		const relay = startRelay();
+		cleanups.push(relay.stop);
+		const server = fakeServer();
+		useServer(server.url);
+		const bridge = new OpencodeBridge({ log: () => {}, relay: relay.url });
+		cleanups.push(() => bridge.stop());
+		const link = bridge.link((await listed(bridge))[0]);
+		if (!link.ok) throw new Error(link.error);
+		const g = new Guest(link.value.wsUrl, link.value.key);
+		await g.opened;
+		g.send({ t: "hello", proto: PROTO, name: "Phone", writeToken: b64(link.value.writeToken!) });
+		await waitFor(() => g.of("snapshot-chunk").some(f => f.final === true));
+
+		g.send({ t: "prompt", text: "/review HEAD~1" });
+		g.send({ t: "prompt", text: "/nope x", followUp: true });
+		g.send({ t: "prompt", text: "/review", followUp: true });
+		g.send({ t: "prompt", text: "/broken now" });
+		g.send({ t: "prompt", text: "plain" });
+		const sent = () =>
+			server.requests.filter(r => /\/(command|prompt)$/.test(r.path)).map(r => [r.path.split("/").at(-1), r.body]);
+		await waitFor(() => sent().length === 6);
+		expect(sent()).toEqual([
+			["command", { name: "review", text: "HEAD~1", delivery: "steer" }],
+			["command", { name: "nope", text: "x", delivery: "queue" }],
+			["prompt", { text: "/nope x", delivery: "queue" }],
+			["command", { name: "review", text: "", delivery: "queue" }],
+			["command", { name: "broken", text: "now", delivery: "steer" }],
+			["prompt", { text: "plain", delivery: "steer" }],
+		]);
+		const notices = () => g.of("event").filter(f => (f.event as Json).type === "notice");
+		await waitFor(() => notices().length > 0);
+		expect(notices()).toEqual([
+			{
+				t: "event",
+				event: {
+					type: "notice",
+					level: "error",
+					message: `Couldn't run /broken: opencode POST /api/session/${SID}/command: 500 boom`,
+				},
+			},
+		]);
 	});
 
 	test("an OpenCode 1 server is named in the listing's error, not spoken to", async () => {

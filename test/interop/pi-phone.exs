@@ -5,8 +5,9 @@
 # <dir> holds the pairing code the host printed (code.txt). Portal's own clients do what a phone does:
 # Portal.Collab.MacDirectory lists the computer and resumes the saved pi
 # session, then Portal.Collab.Session joins it as it joins an omp session:
-# the snapshot renders, a prompt comes back answered, a run is aborted, a
-# confirm the session asks is answered from the phone. Last, a new pi
+# the snapshot renders, a prompt comes back answered, a slash command runs
+# (and pi's own is refused), a run is aborted (a slash command sent while it
+# streamed runs after), a confirm the session asks is answered from the phone. Last, a new pi
 # session started from the phone shows up shared. Exits 1 at the first failure.
 
 {:ok, _} = Application.ensure_all_started([:crypto, :ssl, :websockex])
@@ -129,18 +130,45 @@ PiInterop.until(
 
 PiInterop.ok("a prompt round-trips: the reply streams back and the run ends")
 
+:ok = Session.prompt(session, "/portal-test-cmd hi")
+
+PiInterop.until(
+  session,
+  fn snap, _ ->
+    shown = PiInterop.shown(snap)
+    shown =~ "Echo: Command said hi" and not (shown =~ "Echo: /portal-test-cmd") and snap.status == :idle
+  end,
+  "the slash command run"
+)
+
+:ok = Session.prompt(session, "/model")
+
+PiInterop.until(
+  session,
+  fn snap, _ -> PiInterop.shown(snap) =~ "/model is one of pi's own commands: it only runs in pi's terminal." end,
+  "pi's own command refused"
+)
+
+PiInterop.ok("a slash command runs as one in pi (an extension's); pi's own (/model) is refused with a notice")
+
 :ok = Session.prompt(session, "long")
 PiInterop.until(session, fn snap, _ -> snap.status == :running and snap.streaming not in [nil, ""] end, "the long reply streaming")
+:ok = Session.prompt(session, "/portal-test-cmd later")
 :ok = Session.stop(session)
 
 PiInterop.until(
   session,
-  fn snap, _ -> snap.status == :idle and PiInterop.shown(snap) =~ "aborted" end,
-  "the run aborted",
-  15_000
+  fn snap, _ ->
+    shown = PiInterop.shown(snap)
+
+    snap.status == :idle and shown =~ "aborted" and
+      shown =~ "/portal-test-cmd runs when pi's current run ends." and shown =~ "Echo: Command said later"
+  end,
+  "the run aborted, then the slash command sent while it streamed run",
+  30_000
 )
 
-PiInterop.ok("abort stops the run")
+PiInterop.ok("abort stops the run; a slash command sent while it streamed waits for it, then runs")
 
 :ok = Session.prompt(session, "ask me")
 

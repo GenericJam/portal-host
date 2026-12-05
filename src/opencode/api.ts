@@ -93,9 +93,12 @@ export function saveIds(ids: Map<string, string>): void {
 export class ApiError extends Error {
 	/** The HTTP status; 0 when the server couldn't be reached. */
 	status: number;
-	constructor(status: number, message: string) {
+	/** opencode's name for the error (`_tag`: `CommandNotFoundError`, …), when it gave one. */
+	tag: string | undefined;
+	constructor(status: number, message: string, tag?: string) {
 		super(message);
 		this.status = status;
+		this.tag = tag;
 	}
 }
 
@@ -130,11 +133,13 @@ export class OpencodeApi {
 		const text = await res.text();
 		if (!res.ok) {
 			let message = text.slice(0, 300);
+			let tag: string | undefined;
 			try {
 				const json = JSON.parse(text);
 				if (typeof json?.message === "string") message = json.message;
+				if (typeof json?._tag === "string") tag = json._tag;
 			} catch {}
-			throw new ApiError(res.status, `opencode ${method} ${path.split("?")[0]}: ${res.status} ${message}`);
+			throw new ApiError(res.status, `opencode ${method} ${path.split("?")[0]}: ${res.status} ${message}`, tag);
 		}
 		return text === "" ? undefined : JSON.parse(text);
 	}
@@ -200,6 +205,27 @@ export class OpencodeApi {
 			...(files.length > 0 ? { files } : {}),
 			delivery,
 		});
+	}
+
+	/**
+	 * Runs the slash command `name` with `text` as its arguments; like a
+	 * prompt, returns once it is under way. False when the session's location
+	 * has no such command. opencode checks: its list (`/api/command`) is empty
+	 * for a location it hasn't loaded yet.
+	 */
+	async command(id: string, name: string, text: string, files: Array<{ uri: string }>, delivery: Delivery): Promise<boolean> {
+		try {
+			await this.request("POST", `/api/session/${encodeURIComponent(id)}/command`, {
+				name,
+				text,
+				...(files.length > 0 ? { files } : {}),
+				delivery,
+			});
+			return true;
+		} catch (e) {
+			if (e instanceof ApiError && e.tag === "CommandNotFoundError") return false;
+			throw e;
+		}
 	}
 
 	async interrupt(id: string): Promise<void> {

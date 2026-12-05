@@ -19,6 +19,7 @@ import { qrWidth } from "../qr.ts";
 import { graphemes } from "../text.ts";
 import type { Component, Context, ExtensionAPI, Json, TypeBox } from "./api.ts";
 import { CollabHost } from "./collab.ts";
+import { Prompts } from "./prompts.ts";
 import { type Published, publish } from "./registry.ts";
 import { compactionEvent, wireMessage } from "./translate.ts";
 import { wrapDialogs } from "./ui.ts";
@@ -243,6 +244,7 @@ async function startSharing(pi: ExtensionAPI, first: Context, relay: string | un
 	let busy = false;
 	let prompts = 0;
 	const sm = () => ctx.sessionManager;
+	const guestPrompts = new Prompts(pi);
 
 	const host = new CollabHost(
 		{
@@ -276,10 +278,7 @@ async function startSharing(pi: ExtensionAPI, first: Context, relay: string | un
 					contextUsage: ctx.getContextUsage(),
 				};
 			},
-			prompt(text, images, followUp) {
-				const content = images ? [{ type: "text", text }, ...images] : text;
-				pi.sendUserMessage(content, busy ? { deliverAs: followUp ? "followUp" : "steer" } : undefined);
-			},
+			prompt: (text, images, followUp, tell) => guestPrompts.send(text, images, followUp, busy, tell),
 			abort: () => ctx.abort(),
 		},
 		{ relay },
@@ -332,6 +331,7 @@ async function startSharing(pi: ExtensionAPI, first: Context, relay: string | un
 		},
 		running(on, next) {
 			ctx = next;
+			if (!on) guestPrompts.settled();
 			if (on === busy) return;
 			busy = on;
 			host.event({ type: on ? "agent_start" : "agent_end" });
